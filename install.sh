@@ -139,6 +139,10 @@ NGX
     say "Step 5 of 5: the padlock (https)"
     wait_dns && ok "Caddy adds https by itself within a minute"
     ;;
+  docker-proxy)
+    echo "   Websites here go through Docker, so the game joins that instead."
+    exec bash "$APP_DIR/connect.sh"
+    ;;
   *)
     fail "Websites on this server are run by '$WEB', which this setup doesn't handle yet. The game itself is running; Claude needs to connect it differently."
     ;;
