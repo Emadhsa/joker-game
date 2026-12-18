@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14121f">
+<title>مين الجوكر؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#120f24; --card:rgba(33,29,58,.82); --line:#3a3462; --text:#f6f2ff; --muted:#b0a8d6; --gold:#f5c542; --red:#ff5a6e; --green:#38d39f; --blue:#6c8cff; --purple:#c77dff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; color:var(--text); font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif; font-size:17px; line-height:1.55; min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(245,197,66,.18), transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23f5c542' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg,#1b1638,#120f24 60%);
+    transition: background .8s; }
+  body.night { background:
+      radial-gradient(circle at 85% 6%, rgba(220,230,255,.22) 0 30px, transparent 31px),
+      radial-gradient(ellipse at 50% 0, rgba(80,110,255,.18), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='10' cy='20' r='1' opacity='.5'/%3E%3Ccircle cx='60' cy='8' r='.8' opacity='.4'/%3E%3Ccircle cx='75' cy='55' r='1.1' opacity='.45'/%3E%3Ccircle cx='30' cy='70' r='.7' opacity='.35'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg,#070a1e,#0b0b1a); }
+  main { max-width:520px; margin:0 auto; padding:14px 14px 70px; }
+  h1 { font-family:"Reem Kufi","Cairo",sans-serif; font-size:38px; margin:10px 0 2px; text-align:center; color:var(--gold); text-shadow:0 2px 18px rgba(245,197,66,.35); }
+  h2 { font-size:20px; margin:0 0 10px; font-weight:800; }
+  .logo { width:96px; height:96px; display:block; margin:6px auto 0; filter:drop-shadow(0 6px 18px rgba(255,90,110,.35)); }
+  .sub { color:var(--muted); text-align:center; margin:0 0 16px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:12px 0; backdrop-filter:blur(6px); box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  input { width:100%; font:inherit; font-size:19px; padding:13px 14px; border-radius:14px; border:1px solid var(--line); background:#0f0c20; color:var(--text); margin:6px 0 10px; text-align:center; }
+  input:focus { outline:2px solid var(--gold); }
+  button { font:inherit; font-size:18px; font-weight:800; width:100%; padding:14px; border:0; border-radius:14px; background:linear-gradient(180deg,#7f9bff,#5470e8); color:#fff; margin:6px 0; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.25); transition:transform .08s; }
+  button:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.25); }
+  button.gold { background:linear-gradient(180deg,#ffd970,#e9ac1c); color:#2a1d00; }
+  button.red { background:linear-gradient(180deg,#ff7a8a,#e0314f); }
+  button.green { background:linear-gradient(180deg,#5fe6b5,#20b07e); color:#00281a; }
+  button.ghost { background:rgba(255,255,255,.04); border:1px solid var(--line); color:var(--text); font-weight:600; box-shadow:none; }
+  button.small { font-size:14px; padding:6px 12px; width:auto; margin:0; }
+  button:disabled { opacity:.4; }
+  button.picked { outline:3px solid var(--gold); background:rgba(245,197,66,.15); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; }
+  .muted { color:var(--muted); }
+  .center { text-align:center; }
+  .err { color:var(--red); text-align:center; min-height:1.5em; font-weight:600; }
+  .code { font-size:48px; letter-spacing:12px; font-weight:800; text-align:center; direction:ltr; color:var(--gold); text-shadow:0 2px 14px rgba(245,197,66,.3); }
+  .qr { background:#fff; border-radius:16px; padding:10px; width:230px; height:230px; margin:8px auto; display:block; border:4px solid var(--gold); }
+  .link { direction:ltr; text-align:center; font-size:14px; color:var(--muted); word-break:break-all; }
+  ul.players { list-style:none; padding:0; margin:0; }
+  ul.players li { display:flex; justify-content:space-between; align-items:center; padding:10px 4px; border-bottom:1px solid var(--line); gap:8px; }
+  ul.players li:last-child { border-bottom:0; }
+  .dead { opacity:.45; }
+  .dead > span:first-child { text-decoration:line-through; }
+  .tag { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; padding:2px 10px 2px 8px; border-radius:20px; background:#2d2848; color:var(--muted); white-space:nowrap; }
+  .tag svg { width:20px; height:20px; }
+  .tag.king { background:#4a3b0a; color:var(--gold); }
+  .tag.queen { background:#3d1f4a; color:#e8a6ff; }
+  .tag.joker { background:#4a1520; color:#ff8796; }
+  .tag.citizen { background:#173b33; color:var(--green); }
+  /* البطاقة مع حركة القلب */
+  .flip { perspective:1200px; margin:12px auto; width:min(300px,82vw); aspect-ratio:5/7; cursor:pointer; user-select:none; }
+  .flip .inner { position:relative; width:100%; height:100%; transition:transform .7s cubic-bezier(.3,1.4,.5,1); transform-style:preserve-3d; }
+  .flip.shown .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:22px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,.45); }
+  .face::before { content:""; position:absolute; inset:8px; border-radius:16px; border:2px solid rgba(255,255,255,.28); pointer-events:none; }
+  .face.back { background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23f5c542' stroke-opacity='.18'%3E%3Crect x='10' y='10' width='20' height='20' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(160deg,#2b1f5c,#140f2e); border:2px solid #6b5bb8; }
+  .face.back svg { width:58%; }
+  .face.front { transform:rotateY(180deg); }
+  .face .art { width:62%; margin-bottom:4px; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+  .face .rname { font-family:"Reem Kufi","Cairo",sans-serif; font-size:36px; font-weight:700; line-height:1.2; }
+  .face .goal { font-size:14px; line-height:1.5; opacity:.92; margin-top:4px; }
+  .face .mates { margin-top:8px; font-weight:800; font-size:15px; background:rgba(0,0,0,.25); padding:4px 12px; border-radius:12px; }
+  .face .hint { position:absolute; bottom:14px; font-size:12px; opacity:.7; }
+  .face.king { background:radial-gradient(circle at 50% 30%,#6a4f0a,#2a1f04); border:2px solid var(--gold); color:#ffe9a3; }
+  .face.queen { background:radial-gradient(circle at 50% 30%,#5c2185,#1e0a2e); border:2px solid var(--purple); color:#f3d6ff; }
+  .face.joker { background:radial-gradient(circle at 50% 30%,#7a1428,#1e050b); border:2px solid var(--red); color:#ffd0d6; }
+  .face.citizen { background:radial-gradient(circle at 50% 30%,#13664a,#06231a); border:2px solid var(--green); color:#d2ffee; }
+  .judgebar { display:flex; align-items:center; gap:12px; background:linear-gradient(90deg,rgba(76,111,216,.35),rgba(76,111,216,.08)); border:1px solid #4c6fd8; border-radius:16px; padding:10px 14px; margin:10px 0; }
+  .judgebar svg { width:52px; height:52px; flex:none; }
+  .judgebar b { font-family:"Reem Kufi","Cairo",sans-serif; font-size:22px; display:block; }
+  /* المؤقت */
+  .ring { position:relative; width:210px; height:210px; margin:6px auto; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring circle { fill:none; stroke-width:12; }
+  .ring .track { stroke:rgba(255,255,255,.08); }
+  .ring .prog { stroke:var(--gold); stroke-linecap:round; transition:stroke-dashoffset .25s linear, stroke .3s; }
+  .ring.low .prog { stroke:var(--red); }
+  .timer { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:58px; font-weight:800; direction:ltr; }
+  .ring.low .timer { color:var(--red); animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  .banner { text-align:center; font-family:"Reem Kufi","Cairo",sans-serif; font-size:28px; padding:18px; border-radius:18px; margin-top:10px; }
+  .banner svg { width:90px; display:block; margin:0 auto 6px; }
+  .banner.jokers { background:radial-gradient(circle,#7a1428,#2a0710); color:#ffd0d6; border:2px solid var(--red); }
+  .banner.town { background:radial-gradient(circle,#6a4f0a,#2a1f04); color:#ffe9a3; border:2px solid var(--gold); }
+  .count { font-weight:800; color:var(--gold); }
+  .phase { text-align:center; font-size:14px; color:var(--muted); margin-bottom:2px; letter-spacing:.3px; }
+  .bigicon { font-size:44px; text-align:center; line-height:1; }
+  details summary { cursor:pointer; color:var(--muted); font-weight:600; }
+  ol.log { padding-inline-start:20px; color:var(--muted); font-size:15px; margin:8px 0 0; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#555; margin-inline-start:6px; vertical-align:middle; }
+  .dot.on { background:var(--green); box-shadow:0 0 8px var(--green); }
+  .stepper { display:flex; align-items:center; gap:10px; justify-content:center; }
+  .stepper button { width:52px; font-size:24px; }
+  .stepper .val { font-size:26px; font-weight:800; min-width:100px; text-align:center; }
+  .fade { animation:fade .35s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px); } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+const $app = document.getElementById('app');
+const ART = {"king":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gk\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe9a3\"/><stop offset=\".55\" stop-color=\"#f5c542\"/><stop offset=\"1\" stop-color=\"#b8860b\"/></linearGradient></defs>\n<path d=\"M18 84 L14 38 L38 58 L60 24 L82 58 L106 38 L102 84 Z\" fill=\"url(#gk)\" stroke=\"#7a5a00\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n<rect x=\"16\" y=\"84\" width=\"88\" height=\"14\" rx=\"4\" fill=\"url(#gk)\" stroke=\"#7a5a00\" stroke-width=\"3\"/>\n<circle cx=\"14\" cy=\"36\" r=\"6\" fill=\"#fff3c4\" stroke=\"#7a5a00\" stroke-width=\"2.5\"/><circle cx=\"60\" cy=\"21\" r=\"7\" fill=\"#fff3c4\" stroke=\"#7a5a00\" stroke-width=\"2.5\"/><circle cx=\"106\" cy=\"36\" r=\"6\" fill=\"#fff3c4\" stroke=\"#7a5a00\" stroke-width=\"2.5\"/>\n<circle cx=\"60\" cy=\"70\" r=\"7\" fill=\"#e0314f\" stroke=\"#7a1022\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"74\" r=\"5\" fill=\"#3aa0ff\" stroke=\"#0d4f8a\" stroke-width=\"2\"/><circle cx=\"84\" cy=\"74\" r=\"5\" fill=\"#3aa0ff\" stroke=\"#0d4f8a\" stroke-width=\"2\"/>\n<circle cx=\"34\" cy=\"91\" r=\"3\" fill=\"#7a5a00\"/><circle cx=\"60\" cy=\"91\" r=\"3\" fill=\"#7a5a00\"/><circle cx=\"86\" cy=\"91\" r=\"3\" fill=\"#7a5a00\"/></svg>","queen":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gq\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f1c6ff\"/><stop offset=\".5\" stop-color=\"#b65cf0\"/><stop offset=\"1\" stop-color=\"#5b1f86\"/></linearGradient></defs>\n<path d=\"M60 26 C76 34 92 34 100 32 C100 70 86 92 60 106 C34 92 20 70 20 32 C28 34 44 34 60 26 Z\" fill=\"url(#gq)\" stroke=\"#3b0f5c\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n<path d=\"M60 40 C70 45 80 46 86 45 C85 70 76 84 60 94 C44 84 35 70 34 45 C40 46 50 45 60 40 Z\" fill=\"none\" stroke=\"#fbe7ff\" stroke-width=\"2\" opacity=\".7\"/>\n<path d=\"M44 26 L40 10 L52 18 L60 6 L68 18 L80 10 L76 26 Z\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<path d=\"M60 52 L64 62 L75 63 L66 70 L69 81 L60 75 L51 81 L54 70 L45 63 L56 62 Z\" fill=\"#fff\" opacity=\".92\"/></svg>","joker":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gj\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7a8a\"/><stop offset=\"1\" stop-color=\"#9e1027\"/></linearGradient></defs>\n<path d=\"M30 50 C22 30 10 26 4 30 C16 34 20 44 24 56 Z\" fill=\"url(#gj)\" stroke=\"#3a0610\" stroke-width=\"2.5\"/>\n<path d=\"M90 50 C98 30 110 26 116 30 C104 34 100 44 96 56 Z\" fill=\"#1c1426\" stroke=\"#3a0610\" stroke-width=\"2.5\"/>\n<path d=\"M40 48 C44 22 54 10 60 6 C66 10 76 22 80 48 Z\" fill=\"#1c1426\" stroke=\"#3a0610\" stroke-width=\"2.5\"/>\n<path d=\"M40 48 C44 22 54 10 60 6 L60 48 Z\" fill=\"url(#gj)\"/>\n<circle cx=\"4\" cy=\"30\" r=\"5\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/><circle cx=\"116\" cy=\"30\" r=\"5\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/><circle cx=\"60\" cy=\"6\" r=\"5\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/>\n<path d=\"M26 54 C26 48 94 48 94 54 C96 86 80 108 60 110 C40 108 24 86 26 54 Z\" fill=\"#f6efe6\" stroke=\"#3a0610\" stroke-width=\"3\"/>\n<path d=\"M38 70 C42 62 52 62 54 70 C50 74 42 74 38 70 Z\" fill=\"#1c1426\"/><path d=\"M66 70 C68 62 78 62 82 70 C78 74 70 74 66 70 Z\" fill=\"#1c1426\"/>\n<path d=\"M36 64 L52 60 M84 64 L68 60\" stroke=\"#1c1426\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M40 86 C50 100 70 100 80 86 C70 92 50 92 40 86 Z\" fill=\"#c4122f\" stroke=\"#3a0610\" stroke-width=\"2\"/>\n<path d=\"M44 78 L40 84 M76 78 L80 84\" stroke=\"#c4122f\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>","citizen":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8ff0c8\"/><stop offset=\"1\" stop-color=\"#16805c\"/></linearGradient></defs>\n<path d=\"M20 106 C20 80 38 70 60 70 C82 70 100 80 100 106 Z\" fill=\"url(#gc)\" stroke=\"#0a3d2c\" stroke-width=\"3\"/>\n<path d=\"M44 72 L60 92 L76 72\" fill=\"none\" stroke=\"#0a3d2c\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n<circle cx=\"60\" cy=\"44\" r=\"22\" fill=\"#f2d3b1\" stroke=\"#0a3d2c\" stroke-width=\"3\"/>\n<path d=\"M36 40 C36 20 84 20 84 40 C84 30 72 26 60 26 C48 26 36 30 36 40 Z\" fill=\"#f6f6f6\" stroke=\"#0a3d2c\" stroke-width=\"2.5\"/>\n<path d=\"M34 40 C40 34 80 34 86 40\" fill=\"none\" stroke=\"#16805c\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<circle cx=\"52\" cy=\"47\" r=\"2.8\" fill=\"#0a3d2c\"/><circle cx=\"68\" cy=\"47\" r=\"2.8\" fill=\"#0a3d2c\"/><path d=\"M52 56 C56 60 64 60 68 56\" fill=\"none\" stroke=\"#0a3d2c\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>","judge":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gjd\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#cfe0ff\"/><stop offset=\"1\" stop-color=\"#4c6fd8\"/></linearGradient></defs>\n<rect x=\"57\" y=\"18\" width=\"6\" height=\"78\" rx=\"3\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2\"/>\n<path d=\"M22 34 L98 34\" stroke=\"#cfe0ff\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/>\n<path d=\"M28 36 L14 70 M28 36 L42 70 M92 36 L78 70 M92 36 L106 70\" stroke=\"#cfe0ff\" stroke-width=\"2\"/>\n<path d=\"M10 70 C12 84 44 84 46 70 Z\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2.5\"/><path d=\"M74 70 C76 84 108 84 110 70 Z\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2.5\"/>\n<path d=\"M36 104 C36 94 84 94 84 104 Z\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2.5\"/></svg>","back":"<svg viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#f5c542\" stroke-width=\"2.5\" opacity=\".9\">\n<rect x=\"30\" y=\"30\" width=\"60\" height=\"60\" transform=\"rotate(45 60 60)\"/><rect x=\"30\" y=\"30\" width=\"60\" height=\"60\"/>\n<circle cx=\"60\" cy=\"60\" r=\"14\"/><circle cx=\"60\" cy=\"60\" r=\"44\" opacity=\".5\"/></g>\n<text x=\"60\" y=\"69\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"800\" fill=\"#f5c542\" font-family=\"Cairo, sans-serif\">؟</text></svg>"};
+const svg = (k, cls) => { const d = document.createElement('span'); d.innerHTML = ART[k]; const el = d.firstChild; if (cls) el.setAttribute('class', cls); return el; };
+const ROLE = {
+  king:   { ar: 'الملك',  emoji: '👑', goal: 'خلّك مخفي! الجوكرية يدورون عليك. الملكة تعرفك وتحاول تحميك.' },
+  queen:  { ar: 'الملكة', emoji: '🛡️', goal: 'أنتِ تعرفين الملك. كل ليلة اختاري شخص تحمينه من الجوكرية، بس ما تقدرين تحمين نفس الشخص ليلتين ورا بعض.' },
+  joker:  { ar: 'جوكر',   emoji: '🃏', goal: 'أنت وباقي الجوكرية تعرفون بعض. كل ليلة اختاروا شخص تقتلونه. هدفكم توصلون للملك وتقتلونه.' },
+  citizen:{ ar: 'مواطن',  emoji: '🙂', goal: 'ساعد الجماعة تكشف الجوكرية وتطلّعهم بالتصويت قبل ما يوصلون للملك.' },
+};
+const toEn = (s) => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+
+// ---------- أداة بناء العناصر (نص فقط، بدون HTML من المستخدمين) ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'disabled') el.disabled = !!v;
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const roleTag = (r) => r ? h('span', { class: 'tag ' + r }, svg(r), ROLE[r].ar) : null;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'صار خطأ، جرّب مرة ثانية');
+  return j;
+}
+const tokenKey = (c) => 'kj_' + c;
+const go = (p) => { history.pushState({}, '', p); route(); };
+window.addEventListener('popstate', () => route());
+
+// ---------- الصفحات ----------
+function route() {
+  stopStream();
+  const p = location.pathname;
+  let m;
+  if ((m = p.match(/^\/j\/(\d{4})/))) return joinPage(m[1]);
+  if ((m = p.match(/^\/g\/(\d{4})/))) return gamePage(m[1]);
+  homePage();
+}
+
+function homePage(msg) {
+  const err = h('div', { class: 'err' }, msg || '');
+  const hostName = h('input', { placeholder: 'اسمك (الحَكَم)', maxlength: 20 });
+  const code = h('input', { placeholder: 'رمز اللعبة (4 أرقام)', inputmode: 'numeric', maxlength: 4 });
+  $app.replaceChildren(
+    svg('joker', 'logo'), h('h1', {}, 'مين الجوكر؟'),
+    h('p', { class: 'sub' }, 'لعبة جماعية: الجوكرية يدورون على الملك، والملكة تحميه'),
+    h('div', { class: 'box' },
+      h('h2', {}, 'عندك رمز لعبة؟'),
+      code,
+      h('button', { onclick: () => {
+        const c = toEn(code.value).replace(/\D/g, '');
+        if (c.length !== 4) { err.textContent = 'الرمز 4 أرقام'; return; }
+        go('/j/' + c);
+      } }, 'ادخل اللعبة'),
+    ),
+    h('div', { class: 'box' },
+      h('h2', {}, 'أو ابدأ لعبة جديدة'),
+      h('p', { class: 'muted' }, 'اللي يبدأ اللعبة يكون الحَكَم: يشوف بطاقات الكل ويدير الجولات، وما ياخذ بطاقة.'),
+      hostName,
+      h('button', { class: 'gold', onclick: async (e) => {
+        e.target.disabled = true;
+        try {
+          const r = await api('/api/create', { name: hostName.value });
+          localStorage.setItem(tokenKey(r.code), r.token);
+          go('/g/' + r.code);
+        } catch (x) { err.textContent = x.message; e.target.disabled = false; }
+      } }, 'ابدأ لعبة جديدة'),
+    ),
+    err,
+    rulesBox(),
+  );
+}
+
+function rulesBox() {
+  return h('details', { class: 'box' },
+    h('summary', {}, 'طريقة اللعب'),
+    h('ol', { class: 'log' },
+      h('li', {}, 'الحَكَم يبدأ اللعبة، والباقي يدخلون بالرمز أو الرابط أو يمسحون الباركود ويكتبون أسماءهم.'),
+      h('li', {}, 'كل لاعب ياخذ بطاقة سرية: ملك واحد، ملكة واحدة، جوكر أو أكثر، والباقي مواطنين.'),
+      h('li', {}, 'في النهار تتناقشون، وبعدها تصوّتون على متهم. المتهم عنده وقت يدافع فيه عن نفسه (دقيقة، والحَكَم يقدر يغيّره).'),
+      h('li', {}, 'بعد الدفاع تصوّتون مرة ثانية: إذا أكثر من نص اللاعبين قالوا «يطلع»، يطلع من اللعبة وتنكشف بطاقته.'),
+      h('li', {}, 'في الليل الجوكرية يختارون شخص يقتلونه، والملكة تختار شخص تحميه.'),
+      h('li', {}, 'الجوكرية يفوزون إذا قتلوا الملك (أو صار عددهم مثل الباقين). الباقين يفوزون إذا طلّعوا كل الجوكرية.'),
+    ),
+  );
+}
+
+async function joinPage(code) {
+  if (localStorage.getItem(tokenKey(code))) return go('/g/' + code);
+  const err = h('div', { class: 'err' });
+  const name = h('input', { placeholder: 'اكتب اسمك', maxlength: 20 });
+  const info = h('p', { class: 'sub' }, 'جاري التحقق من اللعبة…');
+  const btn = h('button', { class: 'gold', onclick: async () => {
+    btn.disabled = true;
+    try {
+      const r = await api('/api/join', { code, name: name.value });
+      localStorage.setItem(tokenKey(code), r.token);
+      go('/g/' + code);
+    } catch (x) { err.textContent = x.message; btn.disabled = false; }
+  } }, 'ادخل');
+  $app.replaceChildren(
+    svg('joker', 'logo'), h('h1', {}, 'مين الجوكر؟'),
+    info,
+    h('div', { class: 'box' }, h('div', { class: 'code' }, code), name, btn, err),
+    h('button', { class: 'ghost', onclick: () => go('/') }, 'رجوع'),
+  );
+  name.focus();
+  try {
+    const r = await fetch('/api/room?code=' + code).then(r => r.json());
+    if (r.error) { info.textContent = r.error; btn.disabled = true; }
+    else info.textContent = `لعبة ${r.judgeName} — فيها ${r.count} لاعب`;
+  } catch { info.textContent = ''; }
+}
+
+// ---------- صفحة اللعبة ----------
+let es = null, poll = null, tick = null, view = null, offset = 0, cardShown = false, decoy = null, lastPhase = '';
+function stopStream() {
+  if (es) es.close(); es = null;
+  clearInterval(poll); poll = null;
+  clearInterval(tick); tick = null;
+  view = null;
+}
+function gamePage(code) {
+  const tok = localStorage.getItem(tokenKey(code));
+  if (!tok) return go('/j/' + code);
+  $app.replaceChildren(h('p', { class: 'sub' }, 'جاري الاتصال…'));
+  const onView = (v) => {
+    offset = v.now - Date.now();
+    if (v.phase !== lastPhase) { decoy = null; lastPhase = v.phase; }
+    view = v; render(code, tok);
+  };
+  const gone = () => { localStorage.removeItem(tokenKey(code)); stopStream(); history.replaceState({}, '', '/'); homePage('انتهت هذه اللعبة أو تم حذفك منها'); };
+  const fetchState = async () => {
+    try {
+      const r = await fetch(`/api/state?code=${code}&token=${tok}`);
+      if (r.status === 404) return gone();
+      onView(await r.json());
+    } catch {}
+  };
+  es = new EventSource(`/api/events?code=${code}&token=${tok}`);
+  es.onmessage = (e) => onView(JSON.parse(e.data));
+  es.addEventListener('kicked', gone);
+  es.onerror = () => fetchState();
+  // احتياط: نسحب الحالة كل 4 ثواني إذا الاتصال المباشر انقطع
+  poll = setInterval(() => { if (!es || es.readyState !== 1) fetchState(); }, 4000);
+  tick = setInterval(() => { const t = document.getElementById('timer'); if (t && view) updateTimer(t); }, 250);
+}
+
+function act(code, tok, action) {
+  return api('/api/action', { code, token: tok, action }).catch(e => alert(e.message));
+}
+
+const fmtSec = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+const RING_C = 2 * Math.PI * 92;
+function ringTimer() {
+  const ring = h('div', { class: 'ring', id: 'ring' });
+  ring.innerHTML = `<svg viewBox="0 0 210 210"><circle class="track" cx="105" cy="105" r="92"/><circle class="prog" cx="105" cy="105" r="92" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg>`;
+  ring.append(h('div', { class: 'timer', id: 'timer' }, ''));
+  return ring;
+}
+function updateTimer(el) {
+  const ms = Math.max(0, view.defenseEndsAt - (Date.now() + offset));
+  const left = Math.ceil(ms / 1000);
+  el.textContent = fmtSec(left);
+  const ring = document.getElementById('ring');
+  if (ring) {
+    ring.classList.toggle('low', left <= 10);
+    const total = (view.defenseSec || 60) * 1000;
+    ring.querySelector('.prog').style.strokeDashoffset = String(RING_C * (1 - Math.min(1, ms / total)));
+  }
+}
+
+const PHASE_AR = { lobby: 'غرفة الانتظار', day: 'النهار', nominate: 'التصويت على متهم', tie: 'تعادل', defense: 'وقت الدفاع', verdict: 'التصويت الأخير', day_result: 'نتيجة التصويت', night: 'الليل', dawn: 'الصباح', ended: 'انتهت اللعبة' };
+
+function render(code, tok) {
+  const v = view;
+  const A = (action) => act(code, tok, action);
+  const nameOf = (id) => (v.players.find(p => p.id === id) || {}).name || '';
+  const alivePlayers = v.players.filter(p => p.alive);
+  const out = [];
+  document.body.classList.toggle('night', v.phase === 'night');
+
+  out.push(h('div', { class: 'phase' }, `لعبة ${v.code} · ${PHASE_AR[v.phase]}${v.day && v.phase !== 'lobby' && v.phase !== 'ended' ? ' · اليوم ' + v.day : ''}`));
+
+  // ===== غرفة الانتظار =====
+  if (v.phase === 'lobby') {
+    if (v.isJudge) out.push(inviteBox(v.code));
+    const list = h('ul', { class: 'players' }, v.players.map(p => h('li', {},
+      h('span', {}, p.name, v.me && p.id === v.me.id ? ' (أنت)' : '', h('span', { class: 'dot' + (p.online ? ' on' : '') })),
+      h('span', { class: 'row', style: 'flex:0' },
+        h('span', { class: 'tag' }, p.ready ? '✅ جاهز' : '⏳'),
+        v.isJudge ? h('button', { class: 'small ghost', onclick: () => { if (confirm('تحذف ' + p.name + '؟')) A({ type: 'kick', id: p.id }); } }, 'حذف') : null,
+      ),
+    )));
+    const readyCount = v.players.filter(p => p.ready).length;
+    out.push(h('div', { class: 'box' },
+      h('h2', {}, `اللاعبين (${v.players.length})`),
+      v.players.length ? list : h('p', { class: 'muted center' }, 'ما أحد دخل بعد'),
+      h('p', { class: 'muted center' }, `جاهزين: ${readyCount} من ${v.players.length}`),
+    ));
+    if (v.isJudge) {
+      out.push(h('div', { class: 'box' },
+        h('h2', {}, 'عدد الجوكرية'),
+        h('div', { class: 'stepper' },
+          h('button', { class: 'ghost', onclick: () => A({ type: 'setJokers', value: Math.max(0, (v.jokersSetting || v.jokers) - 1) }) }, '−'),
+          h('div', { class: 'val' }, v.jokers, h('div', { class: 'muted', style: 'font-size:13px;font-weight:400' }, v.jokersSetting ? 'يدوي' : 'تلقائي')),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'setJokers', value: (v.jokersSetting || v.jokers) + 1 }) }, '+'),
+        ),
+        v.jokersSetting ? h('button', { class: 'ghost small', style: 'display:block;margin:8px auto 0', onclick: () => A({ type: 'setJokers', value: 0 }) }, 'رجّعه تلقائي') : null,
+      ));
+      out.push(h('div', { class: 'box' },
+        h('h2', {}, 'وقت الدفاع للمتهم'),
+        h('div', { class: 'stepper' },
+          h('button', { class: 'ghost', onclick: () => A({ type: 'setDefense', value: v.defenseSec - 15 }) }, '−'),
+          h('div', { class: 'val' }, fmtSec(v.defenseSec)),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'setDefense', value: v.defenseSec + 15 }) }, '+'),
+        ),
+      ));
+      const enough = v.players.length >= v.minPlayers;
+      out.push(h('button', { class: 'gold', disabled: !enough, onclick: () => {
+        if (readyCount < v.players.length && !confirm('مو الكل ضغط جاهز. تبدأ؟')) return;
+        A({ type: 'start' });
+      } }, enough ? 'وزّع البطاقات وابدأ' : `تحتاج ${v.minPlayers} لاعبين على الأقل`));
+    } else {
+      out.push(h('div', { class: 'box center' },
+        h('p', {}, `أهلاً ${v.me.name}! انتظر الحَكَم (${v.judgeName}) يبدأ اللعبة.`),
+        h('button', { class: v.me.ready ? 'ghost' : 'green', onclick: () => A({ type: 'ready', value: !v.me.ready }) }, v.me.ready ? 'إلغاء الجاهزية' : 'أنا جاهز ✅'),
+      ));
+    }
+    out.push(rulesBox());
+    $app.replaceChildren(...out);
+    return;
+  }
+
+  if (v.isJudge) out.push(h('div', { class: 'judgebar' }, svg('judge'), h('div', {}, h('b', {}, 'أنت الحَكَم'), h('span', { class: 'muted' }, 'تشوف بطاقات الكل وتدير الجولات. لا تكشف شي!'))));
+  // ===== بطاقتي (للاعبين) =====
+  if (!v.isJudge && v.me) {
+    if (!v.me.alive && v.phase !== 'ended') out.push(h('div', { class: 'box center', style: 'border-color:var(--red)' }, '💀 أنت خارج اللعبة. تقدر تتابع، بس لا تتكلم ولا تساعد أحد.'));
+    out.push(myCard(v));
+  }
+
+  // ===== لوحة المرحلة =====
+  out.push(phasePanel(v, A, nameOf, alivePlayers));
+
+  // ===== جدول الحَكَم =====
+  if (v.isJudge || v.phase === 'ended') {
+    out.push(h('div', { class: 'box' },
+      h('h2', {}, v.isJudge && v.phase !== 'ended' ? '⚖️ بطاقات الكل (لك وحدك)' : 'بطاقات الكل'),
+      h('ul', { class: 'players' }, v.players.map(p => h('li', { class: p.alive ? '' : 'dead' },
+        h('span', {}, p.name, h('span', { class: 'dot' + (p.online ? ' on' : '') })), roleTag(p.role)))),
+    ));
+  } else {
+    out.push(h('div', { class: 'box' },
+      h('h2', {}, `اللاعبين (${alivePlayers.length} باقين)`),
+      h('ul', { class: 'players' }, v.players.map(p => h('li', { class: p.alive ? '' : 'dead' },
+        h('span', {}, p.name, p.id === v.me.id ? ' (أنت)' : ''), roleTag(p.role)))),
+    ));
+  }
+
+  if (v.log.length) out.push(h('details', { class: 'box' }, h('summary', {}, 'ما صار في اللعبة'), h('ol', { class: 'log' }, v.log.map(l => h('li', {}, l)))));
+  if (v.isJudge && v.phase !== 'ended') out.push(h('button', { class: 'ghost', onclick: () => { if (confirm('تنهي اللعبة الحين؟')) A({ type: 'endGame' }); } }, 'إنهاء اللعبة'));
+  $app.replaceChildren(...out);
+  const t = document.getElementById('timer'); if (t) updateTimer(t);
+}
+
+function inviteBox(code) {
+  const link = location.origin + '/j/' + code;
+  const msg = `تعال العب معنا «مين الجوكر؟» 🃏\nادخل من هنا: ${link}\nأو اكتب الرمز: ${code}`;
+  return h('div', { class: 'box center' },
+    h('h2', {}, 'ادعُ الشباب'),
+    h('div', { class: 'muted' }, 'رمز اللعبة'),
+    h('div', { class: 'code' }, code),
+    h('img', { class: 'qr', src: '/api/qr?code=' + code, alt: 'باركود اللعبة' }),
+    h('div', { class: 'link' }, link),
+    h('div', { class: 'row' },
+      h('button', { class: 'green', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank') }, 'واتساب'),
+      h('button', { onclick: async (e) => {
+        if (navigator.share) { try { await navigator.share({ title: 'مين الجوكر؟', text: msg }); } catch {} return; }
+        try { await navigator.clipboard.writeText(msg); e.target.textContent = 'تم النسخ ✓'; } catch { prompt('انسخ الرابط:', link); }
+      } }, 'شارك الرابط'),
+    ),
+  );
+}
+
+function myCard(v) {
+  const r = v.me.role;
+  const info = ROLE[r];
+  const friends = v.players.filter(p => p.id !== v.me.id && p.role && p.alive && (
+    (r === 'joker' && p.role === 'joker') || (r === 'queen' && p.role === 'king') || (r === 'king' && p.role === 'queen')));
+  const flip = h('div', { class: 'flip' + (cardShown ? ' shown' : '') },
+    h('div', { class: 'inner' },
+      h('div', { class: 'face back' }, svg('back'), h('div', { style: 'margin-top:14px;font-weight:800;color:var(--gold)' }, 'اضغط لتشوف بطاقتك'), h('div', { class: 'hint' }, 'خبّي الجوال عن اللي جنبك')),
+      h('div', { class: 'face front ' + r },
+        svg(r, 'art'), h('div', { class: 'rname' }, info.ar), h('div', { class: 'goal' }, info.goal),
+        friends.length ? h('div', { class: 'mates' }, r === 'joker' ? 'معك: ' : r === 'queen' ? 'الملك: ' : 'الملكة: ', friends.map(f => f.name).join('، ')) : null,
+        h('div', { class: 'hint' }, 'اضغط لإخفاء البطاقة')),
+    ));
+  flip.addEventListener('click', () => { cardShown = !cardShown; flip.classList.toggle('shown', cardShown); });
+  return flip;
+}
+
+function pickList(players, picked, onPick, disabledId, counts) {
+  return h('div', {}, players.map(p => h('button', {
+    class: 'ghost' + (picked === p.id ? ' picked' : ''),
+    disabled: p.id === disabledId,
+    onclick: () => onPick(p.id),
+  }, p.name, counts && counts[p.id] ? h('span', { class: 'count' }, '  · ' + counts[p.id]) : '')));
+}
+
+function phasePanel(v, A, nameOf, alivePlayers) {
+  const box = (...k) => h('div', { class: 'box' }, ...k);
+  const me = v.me;
+  const canAct = me && me.alive;
+  switch (v.phase) {
+    case 'day':
+      return box(
+        h('h2', {}, `☀️ النهار ${v.day}`),
+        h('p', {}, 'تناقشوا: مين تشكّون إنه جوكر؟'),
+        v.isJudge ? [
+          h('button', { class: 'gold', onclick: () => A({ type: 'openNominate' }) }, 'افتح التصويت على متهم'),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'startNight' }) }, 'روحوا لليل بدون تصويت'),
+        ] : h('p', { class: 'muted' }, 'الحَكَم بيفتح التصويت لما تخلصون نقاش.'),
+      );
+    case 'nominate': {
+      const n = v.nominate;
+      return box(
+        h('h2', {}, '🗳️ مين المتهم؟'),
+        h('p', { class: 'muted' }, `صوّت ${n.voted} من ${n.total}`),
+        canAct ? [h('p', {}, 'اختر الشخص اللي تشك فيه (تقدر تغيّر رأيك):'),
+          pickList(alivePlayers.filter(p => p.id !== me.id), n.mine, id => A({ type: 'nominate', id }), null, n.counts)] : null,
+        v.isJudge ? [
+          pickList(alivePlayers, null, () => {}, null, n.counts),
+          n.who ? h('ol', { class: 'log' }, Object.entries(n.who).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`))) : null,
+          h('button', { class: 'gold', disabled: !n.voted, onclick: () => A({ type: 'closeNominate' }) }, 'اقفل التصويت'),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, 'إلغاء التصويت'),
+        ] : null,
+      );
+    }
+    case 'tie':
+      return box(
+        h('h2', {}, '⚖️ تعادل'),
+        h('p', {}, 'تعادل بين: ' + v.tie.map(nameOf).join('، ')),
+        v.isJudge ? [h('p', { class: 'muted' }, 'أنت تختار مين يدافع:'), v.tie.map(id => h('button', { onclick: () => A({ type: 'pickAccused', id }) }, nameOf(id))),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, 'إلغاء التصويت')]
+          : h('p', { class: 'muted' }, 'الحَكَم بيختار مين يدافع.'),
+      );
+    case 'defense':
+      return box(
+        h('h2', { class: 'center' }, me && me.id === v.accused ? '🎤 دورك! دافع عن نفسك' : `🎤 ${nameOf(v.accused)} يدافع عن نفسه`),
+        ringTimer(),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'endDefense' }) }, 'خلّص الدفاع وابدأ التصويت') : h('p', { class: 'muted center' }, 'لما يخلص الوقت يبدأ التصويت تلقائياً'),
+      );
+    case 'verdict': {
+      const vd = v.verdict;
+      const isAccused = me && me.id === v.accused;
+      return box(
+        h('h2', {}, `⚖️ ${nameOf(v.accused)}: يطلع ولا يبقى؟`),
+        h('p', { class: 'muted' }, `صوّت ${vd.voted} من ${vd.total}. يطلع إذا أكثر من النص قالوا «يطلع».`),
+        canAct && !isAccused ? h('div', { class: 'row' },
+          h('button', { class: 'red' + (vd.mine === 'out' ? ' picked' : ''), onclick: () => A({ type: 'verdict', value: 'out' }) }, 'يطلع ❌'),
+          h('button', { class: 'green' + (vd.mine === 'stay' ? ' picked' : ''), onclick: () => A({ type: 'verdict', value: 'stay' }) }, 'يبقى ✅'),
+        ) : null,
+        isAccused ? h('p', {}, 'انتظر تصويت الباقين…') : null,
+        v.isJudge ? [
+          vd.who ? h('ol', { class: 'log' }, Object.entries(vd.who).map(([a, b]) => h('li', {}, `${nameOf(a)}: ${b === 'out' ? 'يطلع' : 'يبقى'}`))) : null,
+          h('p', { class: 'muted' }, 'اللي ما صوّت يُحسب «يبقى».'),
+          h('button', { class: 'gold', onclick: () => A({ type: 'closeVerdict' }) }, 'اقفل التصويت الحين'),
+        ] : null,
+      );
+    }
+    case 'day_result': {
+      const r = v.result;
+      return box(
+        h('h2', {}, 'نتيجة التصويت'),
+        r.out
+          ? h('p', { style: 'font-size:20px' }, `${r.name} طلع من اللعبة (${r.outVotes} من ${r.total} قالوا يطلع). كان: `, roleTag(r.role))
+          : h('p', { style: 'font-size:20px' }, `${r.name} بقي في اللعبة (${r.outVotes} فقط من ${r.total} قالوا يطلع).`),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startNight' }) }, '🌙 ابدأ الليل') : h('p', { class: 'muted' }, 'الحَكَم بيبدأ الليل.'),
+      );
+    }
+    case 'night': return nightPanel(v, A, nameOf, alivePlayers, box);
+    case 'dawn': {
+      const r = v.result;
+      return box(
+        h('h2', {}, '🌅 طلع الصبح'),
+        r.killed ? h('p', { style: 'font-size:20px' }, `الجوكرية قتلوا ${r.killed} في الليل. كان: `, roleTag(r.role))
+                 : h('p', { style: 'font-size:20px' }, 'مرّت الليلة بسلام، ما أحد مات.'),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startDay' }) }, '☀️ ابدأ النهار') : null,
+      );
+    }
+    case 'ended': {
+      const w = v.winner;
+      return h('div', {},
+        h('div', { class: 'banner ' + (w.side === 'jokers' ? 'jokers' : 'town') },
+          w.side !== 'none' ? svg(w.side === 'jokers' ? 'joker' : 'king') : null,
+          w.side === 'jokers' ? 'فاز الجوكرية!' : w.side === 'town' ? 'فاز الملك وجماعته!' : 'انتهت اللعبة'),
+        h('p', { class: 'center muted' }, w.why),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'playAgain' }) }, 'العبوا مرة ثانية (نفس اللاعبين)') : h('p', { class: 'center muted' }, 'الحَكَم يقدر يبدأ جولة جديدة.'),
+      );
+    }
+  }
+  return box('');
+}
+
+function nightPanel(v, A, nameOf, alivePlayers, box) {
+  const me = v.me;
+  const head = [h('h2', {}, '🌙 الليل'), h('p', {}, 'الكل يسوي نفسه يختار شي على جواله حتى ما ينكشف أحد.')];
+  if (v.isJudge) {
+    const jv = v.night.jokerVotes || {};
+    return box(...head,
+      h('p', {}, 'اختيارات الجوكرية:'),
+      h('ol', { class: 'log' }, Object.keys(jv).length ? Object.entries(jv).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`)) : h('li', {}, 'ما اختاروا بعد')),
+      h('p', {}, 'الملكة تحمي: ', h('b', {}, v.night.protect ? nameOf(v.night.protect) : (v.players.some(p => p.role === 'queen' && p.alive) ? 'ما اختارت بعد' : 'الملكة خارج اللعبة'))),
+      h('button', { class: 'gold', onclick: () => A({ type: 'endNight' }) }, 'خلّص الليل واكشف النتيجة'),
+    );
+  }
+  if (!me.alive) return box(...head, h('p', { class: 'muted' }, 'أنت خارج اللعبة، انتظر الصبح.'));
+  if (me.role === 'joker') {
+    const jv = v.night.jokerVotes || {};
+    const mates = Object.entries(jv).filter(([a]) => a !== me.id);
+    return box(...head,
+      h('p', {}, '🃏 اختر مين تقتلون الليلة:'),
+      pickList(alivePlayers.filter(p => p.role !== 'joker'), jv[me.id], id => A({ type: 'jokerTarget', id })),
+      mates.length ? h('p', { class: 'muted' }, 'اختيارات الجوكرية معك: ' + mates.map(([a, b]) => `${nameOf(a)} ← ${nameOf(b)}`).join('، ')) : null,
+      h('p', { class: 'muted' }, 'إذا اختلفتوا، يُختار اللي عليه أكثر أصوات (وإذا تعادلوا، بالقرعة).'),
+    );
+  }
+  if (me.role === 'queen') {
+    return box(...head,
+      h('p', {}, '🛡️ اختاري مين تحمين الليلة:'),
+      pickList(alivePlayers, v.night.protect, id => A({ type: 'protect', id }), v.lastProtected),
+      v.lastProtected ? h('p', { class: 'muted' }, `ما تقدرين تحمين ${nameOf(v.lastProtected)} الليلة لأنك حميتيه أمس.`) : null,
+    );
+  }
+  // باقي اللاعبين: اختيار شكلي ما له أي تأثير، حتى ما ينكشف الجوكرية والملكة
+  return box(...head,
+    h('p', {}, 'اختر شخص تشك فيه (هذا الاختيار للتمويه فقط، ما له تأثير):'),
+    pickList(alivePlayers.filter(p => p.id !== me.id), decoy, id => { decoy = id; render(v.code, localStorage.getItem(tokenKey(v.code))); }),
+  );
+}
+
+route();
+</script>
+</body>
+</html>

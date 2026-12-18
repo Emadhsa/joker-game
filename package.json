@@ -1,0 +1,10 @@
+{
+  "name": "joker-game",
+  "version": "1.0.0",
+  "description": "مين الجوكر؟ — Arabic party game: King, Queen, Jokers and Citizens, played on phones",
+  "main": "server.js",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "qrcode": "^1.5.4" }
+}
