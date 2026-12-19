@@ -128,6 +128,13 @@
   .langbar { display:flex; justify-content:center; align-items:center; gap:6px; margin:2px 0 10px; }
   .langbar button { width:auto; min-width:96px; margin:0; padding:7px 14px; font-size:14px; font-weight:700; }
   .langbar button.active { outline:2px solid var(--gold); background:rgba(245,197,66,.16); color:var(--gold); }
+  .demo-badge { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(245,197,66,.16); color:var(--gold); border:1px solid rgba(245,197,66,.45); }
+  .demobar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:8px 0 4px; }
+  .demobar .row { flex:1; }
+  .rolegrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rolegrid button { margin:0; font-size:16px; padding:12px 8px; }
+  .rolegrid button.picked { outline:3px solid var(--gold); background:rgba(245,197,66,.15); }
+  .bot-tag { font-size:12px; color:var(--muted); font-weight:700; }
   @media (max-width:380px) {
     h1 { font-size:32px; }
     html[lang="en"] h1 { font-size:28px; }
@@ -162,6 +169,37 @@ const I18N = {
     hostHint: 'اللي يبدأ اللعبة يكون الحَكَم: يشوف بطاقات الكل ويدير الجولات، وما ياخذ بطاقة.',
     hostNamePlaceholder: 'اسمك (الحَكَم)',
     startNew: 'ابدأ لعبة جديدة',
+    tryDemo: 'جرّب لعبة تجريبية',
+    demoHint: 'العب لحالك مع لاعبين آليين. مناسبة لتجربة القوانين أو عرض اللعبة على الشباب.',
+    demoTitle: 'لعبة تجريبية',
+    demoPickRole: 'اختر الدور اللي تبي تجربه',
+    demoPlayersHint: '6 لاعبين، وكل الأدوار موجودة.',
+    demoStart: 'ابدأ اللعبة التجريبية',
+    demoBadge: 'تجريبي',
+    demoRoleRandom: 'دور عشوائي',
+    demoRoleKing: 'الملك',
+    demoRoleQueen: 'الملكة',
+    demoRoleJoker: 'جوكر',
+    demoRoleCitizen: 'مواطن',
+    demoRoleJudge: 'الحَكَم',
+    demoContinue: 'متابعة',
+    demoSkipDefense: 'تخطَّ الدفاع',
+    demoPlayAgain: 'العب مرة ثانية',
+    demoChangeRole: 'غيّر الدور',
+    demoHome: 'الصفحة الرئيسية',
+    demoBotsPlaying: 'اللاعبون الآليون يلعبون الحين…',
+    demoYou: 'أنت',
+    demoJudge: 'الحَكَم الآلي',
+    demoBot: 'آلي',
+    demo_no_join: 'هذي لعبة تجريبية، وما تقدر تدخلها من الرمز',
+    bot_noura: 'نورة',
+    bot_fahad: 'فهد',
+    bot_layla: 'ليلى',
+    bot_yousef: 'يوسف',
+    bot_sara: 'سارة',
+    bot_khalid: 'خالد',
+    demo_you: 'أنت',
+    demo_judge: 'الحَكَم الآلي',
     genericError: 'صار خطأ، جرّب مرة ثانية',
     howToPlay: 'طريقة اللعب',
     rule1: 'الحَكَم يبدأ اللعبة، والباقي يدخلون بالرمز أو الرابط أو يمسحون الباركود ويكتبون أسماءهم.',
@@ -354,6 +392,37 @@ const I18N = {
     hostHint: "Whoever starts the game is the Judge: they see everyone's cards and run each round, and they don't get a card.",
     hostNamePlaceholder: 'Your name (Judge)',
     startNew: 'Start a new game',
+    tryDemo: 'Try Demo Game',
+    demoHint: 'Play solo with automated players. Use it to test the rules or show friends how the game works.',
+    demoTitle: 'Demo game',
+    demoPickRole: 'Choose the role you want to test',
+    demoPlayersHint: '6 players, with every role in play.',
+    demoStart: 'Start demo game',
+    demoBadge: 'Demo',
+    demoRoleRandom: 'Random role',
+    demoRoleKing: 'King',
+    demoRoleQueen: 'Queen',
+    demoRoleJoker: 'Joker',
+    demoRoleCitizen: 'Citizen',
+    demoRoleJudge: 'Judge',
+    demoContinue: 'Continue',
+    demoSkipDefense: 'Skip defense',
+    demoPlayAgain: 'Play again',
+    demoChangeRole: 'Change role',
+    demoHome: 'Home',
+    demoBotsPlaying: 'The automated players are acting now…',
+    demoYou: 'You',
+    demoJudge: 'Auto Judge',
+    demoBot: 'Bot',
+    demo_no_join: 'This is a demo game, so it cannot be joined with a code',
+    bot_noura: 'Noura',
+    bot_fahad: 'Fahad',
+    bot_layla: 'Layla',
+    bot_yousef: 'Yousef',
+    bot_sara: 'Sara',
+    bot_khalid: 'Khalid',
+    demo_you: 'You',
+    demo_judge: 'Auto Judge',
     genericError: 'Something went wrong. Try again.',
     howToPlay: 'How to play',
     rule1: 'The Judge starts the game. Everyone else joins with the code, the link, or by scanning the QR code, then types their name.',
@@ -543,6 +612,12 @@ function t(key, vars) {
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split('{' + k + '}').join(String(v ?? ''));
   return s;
 }
+function displayName(name) {
+  if (!name) return '';
+  const table = I18N[lang] || I18N.ar;
+  if (table[name] || (I18N.ar && I18N.ar[name])) return t(name);
+  return name;
+}
 function applyLang(next, rerender) {
   lang = next === 'en' ? 'en' : 'ar';
   try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
@@ -560,7 +635,7 @@ function langBar() {
 function paint(...nodes) {
   $app.replaceChildren(langBar(), ...nodes.flat().filter((n) => n != null && n !== false));
 }
-function judgeLabel(name) { return name || t('judgeDefault'); }
+function judgeLabel(name) { return displayName(name) || t('judgeDefault'); }
 function listJoin(items) { return items.join(t('listSep')); }
 function errText(payload) {
   if (!payload) return t('genericError');
@@ -574,6 +649,7 @@ function formatLog(entry) {
   if (!entry) return '';
   if (typeof entry === 'string') return entry;
   const p = { ...(entry.params || {}) };
+  if (p.name) p.name = displayName(p.name);
   if (p.role) p.roleName = t('role_' + p.role);
   if (p.why) p.whyText = t('why_' + p.why);
   return t('log_' + entry.key, p);
@@ -625,6 +701,7 @@ function refreshUI() {
     return joinPage(m[1]);
   }
   if ((m = p.match(/^\/j\/(\d{4})/))) return joinPage(m[1]);
+  if (p === '/demo') return demoPage();
   homePage(lastHomeMsg);
 }
 
@@ -635,6 +712,7 @@ function route() {
   let m;
   if ((m = p.match(/^\/j\/(\d{4})/))) return joinPage(m[1]);
   if ((m = p.match(/^\/g\/(\d{4})/))) return gamePage(m[1]);
+  if (p === '/demo') return demoPage();
   homePage();
 }
 
@@ -668,8 +746,53 @@ function homePage(msg) {
         } catch (x) { err.textContent = x.message; e.target.disabled = false; }
       } }, t('startNew')),
     ),
+    h('div', { class: 'box' },
+      h('h2', {}, t('demoTitle')),
+      h('p', { class: 'muted' }, t('demoHint')),
+      h('button', { class: 'ghost', onclick: () => go('/demo') }, t('tryDemo')),
+    ),
     err,
     rulesBox(),
+  );
+}
+
+let demoRoleChoice = 'random';
+function demoPage() {
+  lastHomeMsg = '';
+  const err = h('div', { class: 'err' });
+  const roles = [
+    ['random', 'demoRoleRandom'],
+    ['king', 'demoRoleKing'],
+    ['queen', 'demoRoleQueen'],
+    ['joker', 'demoRoleJoker'],
+    ['citizen', 'demoRoleCitizen'],
+    ['judge', 'demoRoleJudge'],
+  ];
+  const grid = h('div', { class: 'rolegrid' }, roles.map(([id, key]) => h('button', {
+    class: 'ghost' + (demoRoleChoice === id ? ' picked' : ''),
+    type: 'button',
+    onclick: () => { demoRoleChoice = id; demoPage(); },
+  }, t(key))));
+  const start = h('button', { class: 'gold', onclick: async (e) => {
+    e.target.disabled = true;
+    try {
+      const r = await api('/api/demo', { role: demoRoleChoice });
+      localStorage.setItem(tokenKey(r.code), r.token);
+      go('/g/' + r.code);
+    } catch (x) { err.textContent = x.message; e.target.disabled = false; }
+  } }, t('demoStart'));
+  paint(
+    svg('joker', 'logo'), h('h1', {}, t('title')),
+    h('p', { class: 'sub' }, t('demoTitle')),
+    h('div', { class: 'box' },
+      h('div', { class: 'center' }, h('span', { class: 'demo-badge' }, t('demoBadge'))),
+      h('h2', { style: 'margin-top:12px' }, t('demoPickRole')),
+      h('p', { class: 'muted' }, t('demoPlayersHint')),
+      grid,
+      start,
+      err,
+    ),
+    h('button', { class: 'ghost', onclick: () => go('/') }, t('back')),
   );
 }
 
@@ -710,6 +833,7 @@ async function joinPage(code) {
   try {
     const r = await fetch('/api/room?code=' + code).then(r => r.json());
     if (r.error) { info.textContent = errText(r); btn.disabled = true; }
+    else if (r.demo) { info.textContent = t('demo_no_join'); btn.disabled = true; }
     else info.textContent = t('roomInfo', { judge: judgeLabel(r.judgeName), count: r.count });
   } catch { info.textContent = ''; }
 }
@@ -775,7 +899,7 @@ function updateTimer(el) {
 function render(code, tok) {
   const v = view;
   const A = (action) => act(code, tok, action);
-  const nameOf = (id) => (v.players.find(p => p.id === id) || {}).name || '';
+  const nameOf = (id) => displayName((v.players.find(p => p.id === id) || {}).name || '');
   const alivePlayers = v.players.filter(p => p.alive);
   const out = [];
   document.body.classList.toggle('night', v.phase === 'night');
@@ -784,15 +908,16 @@ function render(code, tok) {
   let phaseLine = t('gamePhase', { code: v.code, phase: phaseLabel });
   if (v.day && v.phase !== 'lobby' && v.phase !== 'ended') phaseLine += t('gameDay', { day: v.day });
   out.push(h('div', { class: 'phase' }, phaseLine));
+  if (v.demo) out.push(demoBar(v, A));
 
   // ===== غرفة الانتظار =====
   if (v.phase === 'lobby') {
-    if (v.isJudge) out.push(inviteBox(v.code));
+    if (v.isJudge && !v.demo) out.push(inviteBox(v.code));
     const list = h('ul', { class: 'players' }, v.players.map(p => h('li', {},
-      h('span', {}, p.name, v.me && p.id === v.me.id ? t('youSuffix') : '', h('span', { class: 'dot' + (p.online ? ' on' : '') })),
+      h('span', {}, displayName(p.name), v.me && p.id === v.me.id ? t('youSuffix') : '', p.bot ? h('span', { class: 'bot-tag' }, ' · ' + t('demoBot')) : '', h('span', { class: 'dot' + (p.online ? ' on' : '') })),
       h('span', { class: 'row', style: 'flex:0' },
         h('span', { class: 'tag' }, p.ready ? t('ready') : t('waitingReady')),
-        v.isJudge ? h('button', { class: 'small ghost', onclick: () => { if (confirm(t('kickConfirm', { name: p.name }))) A({ type: 'kick', id: p.id }); } }, t('kick')) : null,
+        v.isJudge && !v.demo ? h('button', { class: 'small ghost', onclick: () => { if (confirm(t('kickConfirm', { name: displayName(p.name) }))) A({ type: 'kick', id: p.id }); } }, t('kick')) : null,
       ),
     )));
     const readyCount = v.players.filter(p => p.ready).length;
@@ -826,7 +951,7 @@ function render(code, tok) {
       } }, enough ? t('dealAndStart') : t('needPlayers', { n: v.minPlayers })));
     } else {
       out.push(h('div', { class: 'box center' },
-        h('p', {}, t('waitJudge', { name: v.me.name, judge: judgeLabel(v.judgeName) })),
+        h('p', {}, t('waitJudge', { name: displayName(v.me.name), judge: judgeLabel(v.judgeName) })),
         h('button', { class: v.me.ready ? 'ghost' : 'green', onclick: () => A({ type: 'ready', value: !v.me.ready }) }, v.me.ready ? t('cancelReady') : t('iAmReady')),
       ));
     }
@@ -850,13 +975,13 @@ function render(code, tok) {
     out.push(h('div', { class: 'box' },
       h('h2', {}, v.isJudge && v.phase !== 'ended' ? t('judgeCards') : t('allCards')),
       h('ul', { class: 'players' }, v.players.map(p => h('li', { class: p.alive ? '' : 'dead' },
-        h('span', {}, p.name, h('span', { class: 'dot' + (p.online ? ' on' : '') })), roleTag(p.role)))),
+        h('span', {}, displayName(p.name), p.bot ? h('span', { class: 'bot-tag' }, ' · ' + t('demoBot')) : '', h('span', { class: 'dot' + (p.online ? ' on' : '') })), roleTag(p.role)))),
     ));
   } else {
     out.push(h('div', { class: 'box' },
       h('h2', {}, t('playersLeft', { n: alivePlayers.length })),
       h('ul', { class: 'players' }, v.players.map(p => h('li', { class: p.alive ? '' : 'dead' },
-        h('span', {}, p.name, p.id === v.me.id ? t('youSuffix') : ''), roleTag(p.role)))),
+        h('span', {}, displayName(p.name), p.id === v.me.id ? t('youSuffix') : '', p.bot ? h('span', { class: 'bot-tag' }, ' · ' + t('demoBot')) : ''), roleTag(p.role)))),
     ));
   }
 
@@ -867,6 +992,20 @@ function render(code, tok) {
   const tmr = document.getElementById('timer'); if (tmr) updateTimer(tmr);
 }
 
+function demoBar(v, A) {
+  return h('div', { class: 'demobar' },
+    h('span', { class: 'demo-badge' }, t('demoBadge')),
+    h('div', { class: 'row' },
+      h('button', { class: 'ghost small', onclick: () => A({ type: 'demoRestart' }) }, t('demoPlayAgain')),
+      h('button', { class: 'ghost small', onclick: () => go('/demo') }, t('demoChangeRole')),
+      h('button', { class: 'ghost small', onclick: () => go('/') }, t('demoHome')),
+    ),
+  );
+}
+function demoContinueBtn(v, A, label) {
+  if (!v.demo || !v.autoJudge || v.isJudge) return null;
+  return h('button', { class: 'gold', onclick: () => A({ type: 'demoContinue' }) }, label || t('demoContinue'));
+}
 function inviteBox(code) {
   const link = location.origin + '/j/' + code;
   const msg = t('inviteMsg', { link, code });
@@ -897,7 +1036,7 @@ function myCard(v) {
       h('div', { class: 'face back' }, backArt, h('div', { style: 'margin-top:14px;font-weight:800;color:var(--gold)' }, t('tapToSee')), h('div', { class: 'hint' }, t('hidePhone'))),
       h('div', { class: 'face front ' + r },
         svg(r, 'art'), h('div', { class: 'rname' }, t('role_' + r)), h('div', { class: 'goal' }, t('goal_' + r)),
-        friends.length ? h('div', { class: 'mates' }, t('matesJoker'), listJoin(friends.map(f => f.name))) : null,
+        friends.length ? h('div', { class: 'mates' }, t('matesJoker'), listJoin(friends.map(f => displayName(f.name)))) : null,
         h('div', { class: 'hint' }, t('tapToHide'))),
     ));
   flip.addEventListener('click', () => { cardShown = !cardShown; flip.classList.toggle('shown', cardShown); });
@@ -909,7 +1048,7 @@ function pickList(players, picked, onPick, disabledId, counts, locked) {
     class: 'ghost' + (picked === p.id ? ' picked' : ''),
     disabled: locked || p.id === disabledId,
     onclick: () => onPick(p.id),
-  }, p.name, counts && counts[p.id] ? h('span', { class: 'count' }, '  · ' + counts[p.id]) : '')));
+  }, displayName(p.name), counts && counts[p.id] ? h('span', { class: 'count' }, '  · ' + counts[p.id]) : '')));
 }
 function kingChecksBox(v) {
   const checks = v.kingChecks || [];
@@ -918,7 +1057,7 @@ function kingChecksBox(v) {
     h('h2', {}, t('kingChecksTitle')),
     h('ol', { class: 'log' }, checks.map(c => h('li', {}, t('kingCheckLine', {
       n: c.night,
-      name: c.name,
+      name: displayName(c.name),
       result: c.isJoker ? t('kingIsJoker') : t('kingNotJoker'),
     })))),
   );
@@ -936,7 +1075,10 @@ function phasePanel(v, A, nameOf, alivePlayers) {
         v.isJudge ? [
           h('button', { class: 'gold', onclick: () => A({ type: 'openNominate' }) }, t('openNominate')),
           h('button', { class: 'ghost', onclick: () => A({ type: 'startNight' }) }, t('skipToNight')),
-        ] : h('p', { class: 'muted' }, t('waitOpenVote')),
+        ] : [
+          h('p', { class: 'muted' }, v.demo ? t('demoBotsPlaying') : t('waitOpenVote')),
+          demoContinueBtn(v, A),
+        ],
       );
     case 'nominate': {
       const n = v.nominate;
@@ -950,7 +1092,7 @@ function phasePanel(v, A, nameOf, alivePlayers) {
           n.who ? h('ol', { class: 'log' }, Object.entries(n.who).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`))) : null,
           h('button', { class: 'gold', disabled: !n.voted, onclick: () => A({ type: 'closeNominate' }) }, t('closeVote')),
           h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, t('cancelVote')),
-        ] : null,
+        ] : (v.demo ? h('p', { class: 'muted' }, t('demoBotsPlaying')) : null),
       );
     }
     case 'tie':
@@ -965,7 +1107,10 @@ function phasePanel(v, A, nameOf, alivePlayers) {
       return box(
         h('h2', { class: 'center' }, me && me.id === v.accused ? t('yourDefense') : t('theirDefense', { name: nameOf(v.accused) })),
         ringTimer(),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'endDefense' }) }, t('endDefense')) : h('p', { class: 'muted center' }, t('autoVoteAfterTime')),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'endDefense' }) }, t('endDefense')) : [
+          h('p', { class: 'muted center' }, t('autoVoteAfterTime')),
+          demoContinueBtn(v, A, t('demoSkipDefense')),
+        ],
       );
     case 'verdict': {
       const vd = v.verdict;
@@ -990,9 +1135,12 @@ function phasePanel(v, A, nameOf, alivePlayers) {
       return box(
         h('h2', {}, t('voteResult')),
         r.out
-          ? h('p', { style: 'font-size:20px' }, t('playerOut', { name: r.name, out: r.outVotes, total: r.total }), roleTag(r.role))
-          : h('p', { style: 'font-size:20px' }, t('playerStayed', { name: r.name, out: r.outVotes, total: r.total })),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startNight' }) }, t('startNight')) : h('p', { class: 'muted' }, t('waitNight')),
+          ? h('p', { style: 'font-size:20px' }, t('playerOut', { name: displayName(r.name), out: r.outVotes, total: r.total }), roleTag(r.role))
+          : h('p', { style: 'font-size:20px' }, t('playerStayed', { name: displayName(r.name), out: r.outVotes, total: r.total })),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startNight' }) }, t('startNight')) : [
+          h('p', { class: 'muted' }, v.demo ? t('demoBotsPlaying') : t('waitNight')),
+          demoContinueBtn(v, A),
+        ],
       );
     }
     case 'night': return nightPanel(v, A, nameOf, alivePlayers, box);
@@ -1000,9 +1148,9 @@ function phasePanel(v, A, nameOf, alivePlayers) {
       const r = v.result;
       return box(
         h('h2', {}, t('dawnTitle')),
-        r.killed ? h('p', { style: 'font-size:20px' }, t('nightKilled', { name: r.killed }), roleTag(r.role))
+        r.killed ? h('p', { style: 'font-size:20px' }, t('nightKilled', { name: displayName(r.killed) }), roleTag(r.role))
                  : h('p', { style: 'font-size:20px' }, t('nightSafe')),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startDay' }) }, t('startDay')) : null,
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startDay' }) }, t('startDay')) : demoContinueBtn(v, A),
       );
     }
     case 'ended': {
@@ -1012,7 +1160,11 @@ function phasePanel(v, A, nameOf, alivePlayers) {
           w.side !== 'none' ? svg(w.side === 'jokers' ? 'joker' : 'king') : null,
           w.side === 'jokers' ? t('jokersWin') : w.side === 'town' ? t('townWin') : t('gameEnded')),
         h('p', { class: 'center muted' }, whyText(w)),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'playAgain' }) }, t('playAgain')) : h('p', { class: 'center muted' }, t('judgeCanRestart')),
+        v.demo ? [
+          h('button', { class: 'gold', onclick: () => A({ type: 'demoRestart' }) }, t('demoPlayAgain')),
+          h('button', { class: 'ghost', onclick: () => go('/demo') }, t('demoChangeRole')),
+          h('button', { class: 'ghost', onclick: () => go('/') }, t('demoHome')),
+        ] : v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'playAgain' }) }, t('playAgain')) : h('p', { class: 'center muted' }, t('judgeCanRestart')),
       );
     }
   }
@@ -1032,7 +1184,7 @@ function nightPanel(v, A, nameOf, alivePlayers, box) {
       h('button', { class: 'gold', onclick: () => A({ type: 'endNight' }) }, t('endNight')),
     );
   }
-  if (!me.alive) return box(...head, h('p', { class: 'muted' }, t('outWaitDawn')));
+  if (!me.alive) return box(...head, h('p', { class: 'muted' }, t('outWaitDawn')), demoContinueBtn(v, A));
   if (me.role === 'joker') {
     const jv = v.night.jokerVotes || {};
     const mates = Object.entries(jv).filter(([a]) => a !== me.id);
@@ -1041,6 +1193,7 @@ function nightPanel(v, A, nameOf, alivePlayers, box) {
       pickList(alivePlayers.filter(p => p.role !== 'joker'), jv[me.id], id => A({ type: 'jokerTarget', id })),
       mates.length ? h('p', { class: 'muted' }, t('fellowJokerPicks', { picks: listJoin(mates.map(([a, b]) => `${nameOf(a)} ← ${nameOf(b)}`)) })) : null,
       h('p', { class: 'muted' }, t('jokerTieRule')),
+      demoContinueBtn(v, A),
     );
   }
   if (me.role === 'queen') {
@@ -1048,6 +1201,7 @@ function nightPanel(v, A, nameOf, alivePlayers, box) {
       h('p', {}, t('queenPickProtect')),
       pickList(alivePlayers, v.night.protect, id => A({ type: 'protect', id }), v.lastProtected),
       v.lastProtected ? h('p', { class: 'muted' }, t('queenRepeat', { name: nameOf(v.lastProtected) })) : null,
+      demoContinueBtn(v, A),
     );
   }
   if (me.role === 'king') {
@@ -1064,12 +1218,14 @@ function nightPanel(v, A, nameOf, alivePlayers, box) {
           ]
         : h('p', { class: 'muted' }, t('kingCheckHint')),
       kingChecksBox(v),
+      demoContinueBtn(v, A),
     );
   }
   // باقي اللاعبين: اختيار شكلي ما له أي تأثير، حتى ما ينكشف أصحاب الأدوار الليلية
   return box(...head,
     h('p', {}, t('decoyPick')),
     pickList(alivePlayers.filter(p => p.id !== me.id), decoy, id => { decoy = id; render(v.code, localStorage.getItem(tokenKey(v.code))); }),
+    demoContinueBtn(v, A),
   );
 }
 
