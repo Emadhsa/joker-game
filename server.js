@@ -13,6 +13,11 @@ const MIN_PLAYERS = 5;
 const MAX_PLAYERS = 30;
 const DEFENSE_MS = Number(process.env.DEFENSE_MS) || 60 * 1000;
 const ROOM_IDLE_MS = 12 * 60 * 60 * 1000;
+const DEMO_PLAYERS = 6;
+const DEMO_DEFENSE_SEC = 8;
+const DEMO_BOT_KEYS = ['bot_noura', 'bot_fahad', 'bot_layla', 'bot_yousef', 'bot_sara', 'bot_khalid'];
+const DEMO_ROLE_CHOICES = ['random', 'king', 'queen', 'joker', 'citizen', 'judge'];
+const DEMO_PLAYER_ROLES = ['king', 'queen', 'joker', 'citizen'];
 
 const rooms = new Map(); // code -> room
 
@@ -76,8 +81,51 @@ function createRoom(judgeName) {
     log: [],
     clients: new Set(),
     timer: null,
+    demo: false,
+    autoJudge: false,
+    demoWantedRole: null,
+    demoHumanId: null,
+    demoFocus: null,
+    demoTimer: null,
   };
   rooms.set(code, room);
+  return room;
+}
+
+function demoDelay(kind) {
+  const raw = kind === 'bot' ? process.env.DEMO_BOT_MS : process.env.DEMO_JUDGE_MS;
+  if (raw === undefined || raw === '') return kind === 'bot' ? 450 : 1400;
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.max(0, n) : kind === 'bot' ? 450 : 1400;
+}
+function demoInstant() {
+  return demoDelay('bot') <= 0 && demoDelay('judge') <= 0;
+}
+function makePlayer(name, bot) {
+  return { id: pid(), token: token(), name, role: null, alive: true, ready: !!bot, bot: !!bot };
+}
+function createDemoRoom(opts) {
+  let wanted = String((opts && opts.role) || 'random');
+  if (!DEMO_ROLE_CHOICES.includes(wanted)) wanted = 'random';
+  const asJudge = wanted === 'judge';
+  let assigned = wanted;
+  if (wanted === 'random') assigned = DEMO_PLAYER_ROLES[crypto.randomInt(DEMO_PLAYER_ROLES.length)];
+  const humanName = cleanName(opts && opts.name) || 'demo_you';
+  const room = createRoom(asJudge ? humanName : 'demo_judge');
+  room.demo = true;
+  room.autoJudge = !asJudge;
+  room.demoWantedRole = asJudge ? 'judge' : assigned;
+  room.defenseSec = DEMO_DEFENSE_SEC;
+  const botCount = asJudge ? DEMO_PLAYERS : DEMO_PLAYERS - 1;
+  for (let i = 0; i < botCount; i++) room.players.push(makePlayer(DEMO_BOT_KEYS[i], true));
+  if (!asJudge) {
+    const human = makePlayer(humanName, false);
+    human.ready = true;
+    room.players.push(human);
+    shuffle(room.players);
+    room.demoHumanId = human.id;
+  }
+  kickDemo(room);
   return room;
 }
 
@@ -130,7 +178,7 @@ function startDefense(room, accusedId) {
   room.accused = accusedId;
   room.tie = [];
   room.phase = 'defense';
-  const ms = process.env.DEFENSE_MS ? DEFENSE_MS : room.defenseSec * 1000;
+  const ms = room.demo ? room.defenseSec * 1000 : process.env.DEFENSE_MS ? DEFENSE_MS : room.defenseSec * 1000;
   room.defenseEndsAt = Date.now() + ms;
   addLog(room, 'accused_defense', { name: byId(room, accusedId).name, sec: room.defenseSec });
   clearTimer(room);
@@ -138,8 +186,258 @@ function startDefense(room, accusedId) {
     if (room.phase === 'defense') {
       openVerdict(room);
       broadcast(room);
+      kickDemo(room);
     }
   }, ms + 300);
+}
+function dealRoles(room) {
+  const n = room.players.length;
+  const j = jokerCount(room);
+  const roles = ['king', 'queen'];
+  for (let i = 0; i < j; i++) roles.push('joker');
+  while (roles.length < n) roles.push('citizen');
+  const human = room.demo && room.demoHumanId ? byId(room, room.demoHumanId) : null;
+  if (human && DEMO_PLAYER_ROLES.includes(room.demoWantedRole)) {
+    const idx = roles.indexOf(room.demoWantedRole);
+    if (idx >= 0) roles.splice(idx, 1);
+    shuffle(roles);
+    let k = 0;
+    for (const p of room.players) {
+      p.role = p.id === human.id ? room.demoWantedRole : roles[k++];
+      p.alive = true;
+      p.ready = false;
+    }
+  } else {
+    shuffle(roles);
+    room.players.forEach((p, i) => {
+      p.role = roles[i];
+      p.alive = true;
+      p.ready = false;
+    });
+  }
+  return j;
+}
+function clearDemoTimer(room) {
+  if (room.demoTimer) clearTimeout(room.demoTimer);
+  room.demoTimer = null;
+}
+function botAct(room, player, action) {
+  try {
+    act(room, { isJudge: false, player }, action);
+  } catch {
+    /* bots never stall the demo on a rejected action */
+  }
+}
+function judgeAct(room, action) {
+  try {
+    act(room, { isJudge: true, player: null }, action);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function pickOne(list) {
+  return list.length ? list[crypto.randomInt(list.length)] : null;
+}
+function humanPlayer(room) {
+  return room.demoHumanId ? byId(room, room.demoHumanId) : null;
+}
+function humanBlocking(room) {
+  const me = humanPlayer(room);
+  if (!me || !me.alive) return false;
+  if (room.phase === 'nominate') return !room.nominate[me.id];
+  if (room.phase === 'verdict') return me.id !== room.accused && !room.verdict[me.id];
+  if (room.phase === 'night') {
+    if (me.role === 'joker') return !room.night.jokerVotes[me.id];
+    if (me.role === 'queen') return !room.night.protect;
+    if (me.role === 'king') return !room.night.kingCheck;
+  }
+  return false;
+}
+function botsNeedAct(room) {
+  if (!room.demo) return false;
+  if (room.phase === 'lobby') return room.players.some((p) => p.bot && !p.ready);
+  const bots = room.players.filter((p) => p.bot && p.alive);
+  if (room.phase === 'nominate') return bots.some((p) => !room.nominate[p.id]);
+  if (room.phase === 'verdict') return bots.some((p) => p.id !== room.accused && !room.verdict[p.id]);
+  if (room.phase === 'night') {
+    if (bots.some((p) => p.role === 'joker' && !room.night.jokerVotes[p.id])) return true;
+    const queen = bots.find((p) => p.role === 'queen');
+    if (queen && !room.night.protect) return true;
+    const king = bots.find((p) => p.role === 'king');
+    if (king && !room.night.kingCheck) return true;
+  }
+  return false;
+}
+function judgeCanAdvance(room) {
+  if (!room.autoJudge) return false;
+  if (humanBlocking(room) || botsNeedAct(room)) return false;
+  switch (room.phase) {
+    case 'lobby':
+    case 'day':
+    case 'tie':
+    case 'defense':
+    case 'day_result':
+    case 'dawn':
+      return true;
+    case 'nominate':
+      return Object.keys(room.nominate).length >= alive(room).length;
+    case 'verdict':
+      return verdictVoters(room).every((p) => room.verdict[p.id]);
+    case 'night':
+      return true;
+    default:
+      return false;
+  }
+}
+function runBots(room) {
+  if (!room.demo) return;
+  if (room.phase === 'lobby') {
+    for (const p of room.players) if (p.bot) p.ready = true;
+    return;
+  }
+  const bots = room.players.filter((p) => p.bot && p.alive);
+  if (room.phase === 'nominate') {
+    if (!room.demoFocus || !byId(room, room.demoFocus) || !byId(room, room.demoFocus).alive) {
+      const pool = alive(room);
+      room.demoFocus = pool.length ? pickOne(pool).id : null;
+    }
+    for (const bot of bots) {
+      if (room.nominate[bot.id]) continue;
+      let target = room.demoFocus;
+      if (!target || target === bot.id) {
+        const others = alive(room).filter((p) => p.id !== bot.id);
+        const pool = bot.role === 'joker' ? others.filter((p) => p.role !== 'joker') : others;
+        target = (pickOne(pool.length ? pool : others) || {}).id;
+      }
+      if (target) botAct(room, bot, { type: 'nominate', id: target });
+    }
+    return;
+  }
+  if (room.phase === 'verdict') {
+    const acc = byId(room, room.accused);
+    for (const bot of bots) {
+      if (bot.id === room.accused || room.verdict[bot.id]) continue;
+      const value = bot.role === 'joker' && acc && acc.role === 'joker' ? 'stay' : 'out';
+      botAct(room, bot, { type: 'verdict', value });
+    }
+    return;
+  }
+  if (room.phase === 'night') {
+    for (const bot of bots.filter((p) => p.role === 'joker')) {
+      if (room.night.jokerVotes[bot.id]) continue;
+      const targets = alive(room).filter((p) => p.role !== 'joker');
+      const king = targets.find((p) => p.role === 'king');
+      const target = king && crypto.randomInt(2) === 0 ? king : pickOne(targets);
+      if (target) botAct(room, bot, { type: 'jokerTarget', id: target.id });
+    }
+    const queen = bots.find((p) => p.role === 'queen');
+    if (queen && !room.night.protect) {
+      const opts = alive(room).filter((p) => p.id !== room.lastProtected);
+      const target = pickOne(opts.length ? opts : alive(room));
+      if (target) botAct(room, queen, { type: 'protect', id: target.id });
+    }
+    const king = bots.find((p) => p.role === 'king');
+    if (king && !room.night.kingCheck) {
+      const checked = new Set((room.kingChecks || []).map((c) => c.target));
+      let opts = alive(room).filter((p) => p.id !== king.id && !checked.has(p.id));
+      if (!opts.length) opts = alive(room).filter((p) => p.id !== king.id);
+      const target = pickOne(opts);
+      if (target) botAct(room, king, { type: 'kingCheck', id: target.id });
+    }
+  }
+}
+function autoJudgeAdvance(room) {
+  if (!judgeCanAdvance(room)) return false;
+  switch (room.phase) {
+    case 'lobby':
+      return judgeAct(room, { type: 'start' });
+    case 'day':
+      return judgeAct(room, { type: 'openNominate' });
+    case 'nominate':
+      return judgeAct(room, { type: 'closeNominate' });
+    case 'tie':
+      return judgeAct(room, { type: 'pickAccused', id: room.tie[0] });
+    case 'defense':
+      return judgeAct(room, { type: 'endDefense' });
+    case 'verdict':
+      return judgeAct(room, { type: 'closeVerdict' });
+    case 'day_result':
+      return judgeAct(room, { type: 'startNight' });
+    case 'night':
+      return judgeAct(room, { type: 'endNight' });
+    case 'dawn':
+      return judgeAct(room, { type: 'startDay' });
+    default:
+      return false;
+  }
+}
+function cascadeDemo(room) {
+  for (let i = 0; i < 40; i++) {
+    runBots(room);
+    if (!room.autoJudge) break;
+    if (humanBlocking(room) || botsNeedAct(room)) break;
+    if (!autoJudgeAdvance(room)) break;
+  }
+}
+function demoTick(room) {
+  room.demoTimer = null;
+  if (!rooms.has(room.code) || !room.demo) return;
+  runBots(room);
+  broadcast(room);
+  if (botsNeedAct(room)) {
+    room.demoTimer = setTimeout(() => demoTick(room), demoDelay('bot'));
+    return;
+  }
+  if (room.autoJudge && judgeCanAdvance(room)) {
+    room.demoTimer = setTimeout(() => {
+      room.demoTimer = null;
+      if (!rooms.has(room.code) || !room.demo) return;
+      autoJudgeAdvance(room);
+      broadcast(room);
+      kickDemo(room);
+    }, demoDelay('judge'));
+  }
+}
+function kickDemo(room) {
+  if (!room || !room.demo) return;
+  clearDemoTimer(room);
+  if (demoInstant()) {
+    cascadeDemo(room);
+    broadcast(room);
+    return;
+  }
+  room.demoTimer = setTimeout(() => demoTick(room), demoDelay('bot'));
+}
+function resetDemoRound(room, role) {
+  clearTimer(room);
+  clearDemoTimer(room);
+  if (role) {
+    let wanted = String(role);
+    if (!DEMO_ROLE_CHOICES.includes(wanted)) wanted = room.demoWantedRole || 'random';
+    if (wanted === 'random') wanted = DEMO_PLAYER_ROLES[crypto.randomInt(DEMO_PLAYER_ROLES.length)];
+    room.demoWantedRole = wanted;
+  }
+  room.phase = 'lobby';
+  room.players.forEach((p) => {
+    p.role = null;
+    p.alive = true;
+    p.ready = !!p.bot;
+  });
+  const human = humanPlayer(room);
+  if (human) human.ready = true;
+  room.day = 0;
+  room.result = null;
+  room.winner = null;
+  room.log = [];
+  room.kingChecks = [];
+  room.lastProtected = null;
+  room.night = { jokerVotes: {}, protect: null, kingCheck: null };
+  room.nominate = {};
+  room.verdict = {};
+  room.accused = null;
+  room.tie = [];
+  room.demoFocus = null;
 }
 function openVerdict(room) {
   clearTimer(room);
@@ -225,7 +523,7 @@ function act(room, who, a) {
       me.name = cleanName(a.name);
       return;
     case 'kick':
-      need(isJudge && P === 'lobby', 'judge_only');
+      need(isJudge && P === 'lobby' && !room.demo, 'judge_only');
       room.players = room.players.filter((p) => p.id !== a.id);
       return;
     case 'setJokers':
@@ -240,16 +538,7 @@ function act(room, who, a) {
       need(isJudge && P === 'lobby', 'judge_only');
       const n = room.players.length;
       need(n >= MIN_PLAYERS, 'min_players', { n: MIN_PLAYERS });
-      const j = jokerCount(room);
-      const roles = ['king', 'queen'];
-      for (let i = 0; i < j; i++) roles.push('joker');
-      while (roles.length < n) roles.push('citizen');
-      shuffle(roles);
-      room.players.forEach((p, i) => {
-        p.role = roles[i];
-        p.alive = true;
-        p.ready = false;
-      });
+      const j = dealRoles(room);
       room.day = 1;
       room.phase = 'day';
       room.log = [];
@@ -272,6 +561,7 @@ function act(room, who, a) {
       room.phase = 'nominate';
       room.nominate = {};
       room.result = null;
+      room.demoFocus = null;
       return;
     case 'nominate':
       need(me && me.alive && P === 'nominate', 'unavailable');
@@ -355,7 +645,7 @@ function act(room, who, a) {
       room.players.forEach((p) => {
         p.role = null;
         p.alive = true;
-        p.ready = false;
+        p.ready = room.demo ? !!p.bot : false;
       });
       room.day = 0;
       room.result = null;
@@ -364,13 +654,36 @@ function act(room, who, a) {
       room.kingChecks = [];
       room.lastProtected = null;
       room.night = { jokerVotes: {}, protect: null, kingCheck: null };
+      room.demoFocus = null;
       return;
     case 'endGame':
       need(isJudge && P !== 'lobby' && P !== 'ended', 'unavailable');
       clearTimer(room);
+      clearDemoTimer(room);
       room.winner = { side: 'none', why: 'judge_ended' };
       room.phase = 'ended';
       return;
+    case 'demoContinue': {
+      need(room.demo && room.autoJudge, 'unavailable');
+      need(me && me.id === room.demoHumanId, 'unavailable');
+      if (P === 'day') return judgeAct(room, { type: 'openNominate' }) || fail('unavailable');
+      if (P === 'defense') return judgeAct(room, { type: 'endDefense' }) || fail('unavailable');
+      if (P === 'day_result') return judgeAct(room, { type: 'startNight' }) || fail('unavailable');
+      if (P === 'dawn') return judgeAct(room, { type: 'startDay' }) || fail('unavailable');
+      if (P === 'tie') return judgeAct(room, { type: 'pickAccused', id: room.tie[0] }) || fail('unavailable');
+      if (P === 'nominate' && Object.keys(room.nominate).length) return judgeAct(room, { type: 'closeNominate' }) || fail('unavailable');
+      if (P === 'night') return judgeAct(room, { type: 'endNight' }) || fail('unavailable');
+      fail('unavailable');
+      return;
+    }
+    case 'demoRestart': {
+      need(room.demo, 'unavailable');
+      const human = humanPlayer(room);
+      need((isJudge && !room.autoJudge) || (me && human && me.id === human.id), 'unavailable');
+      resetDemoRound(room);
+      if (room.autoJudge) judgeAct(room, { type: 'start' });
+      return;
+    }
     default:
       fail('unknown_request');
   }
@@ -393,7 +706,8 @@ function viewFor(room, who) {
     name: p.name,
     alive: p.alive,
     ready: !!p.ready,
-    online: [...room.clients].some((c) => c.playerId === p.id),
+    online: !!p.bot || [...room.clients].some((c) => c.playerId === p.id),
+    bot: !!p.bot,
     role: canSeeRole(p) ? p.role : null,
   }));
   const v = {
@@ -402,8 +716,11 @@ function viewFor(room, who) {
     phase: room.phase,
     day: room.day,
     judgeName: room.judge.name,
-    judgeOnline: [...room.clients].some((c) => c.isJudge),
+    judgeOnline: !!room.autoJudge || [...room.clients].some((c) => c.isJudge),
     isJudge: who.isJudge,
+    demo: !!room.demo,
+    autoJudge: !!room.autoJudge,
+    demoRole: room.demo ? room.demoWantedRole : undefined,
     me: me ? { id: me.id, name: me.name, role: me.role, alive: me.alive, ready: !!me.ready } : null,
     players,
     minPlayers: MIN_PLAYERS,
@@ -515,7 +832,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    if (req.method === 'GET' && (p === '/' || p.startsWith('/j/') || p.startsWith('/g/'))) {
+    if (req.method === 'GET' && (p === '/' || p === '/demo' || p.startsWith('/j/') || p.startsWith('/g/'))) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(INDEX);
     }
@@ -528,7 +845,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/room') {
       const room = rooms.get(url.searchParams.get('code'));
       if (!room) return sendErr(res, 404, 'no_room');
-      return send(res, 200, { code: room.code, phase: room.phase, judgeName: room.judge.name, count: room.players.length });
+      return send(res, 200, { code: room.code, phase: room.phase, judgeName: room.judge.name, count: room.players.length, demo: !!room.demo });
     }
     if (req.method === 'POST' && p === '/api/create') {
       const b = await readBody(req);
@@ -536,10 +853,17 @@ const server = http.createServer(async (req, res) => {
       const room = createRoom(name);
       return send(res, 200, { code: room.code, token: room.judge.token });
     }
+    if (req.method === 'POST' && p === '/api/demo') {
+      const b = await readBody(req);
+      const room = createDemoRoom({ role: b.role, name: b.name });
+      const tokenOut = room.autoJudge ? byId(room, room.demoHumanId).token : room.judge.token;
+      return send(res, 200, { code: room.code, token: tokenOut, demo: true, role: room.demoWantedRole });
+    }
     if (req.method === 'POST' && p === '/api/join') {
       const b = await readBody(req);
       const room = rooms.get(String(b.code || ''));
       if (!room) return sendErr(res, 404, 'no_room');
+      if (room.demo) return sendErr(res, 400, 'demo_no_join');
       const name = cleanName(b.name);
       if (!name) return sendErr(res, 400, 'need_name');
       if (room.phase !== 'lobby') return sendErr(res, 400, 'game_started');
@@ -590,6 +914,7 @@ const server = http.createServer(async (req, res) => {
         return sendErr(res, 400, e.code || 'generic_error', e.extra);
       }
       broadcast(room);
+      kickDemo(room);
       return send(res, 200, { ok: true });
     }
     res.writeHead(404);
@@ -606,6 +931,7 @@ setInterval(() => {
   for (const [code, room] of rooms) {
     if (now - room.lastActive > ROOM_IDLE_MS && room.clients.size === 0) {
       clearTimer(room);
+      clearDemoTimer(room);
       rooms.delete(code);
     }
   }

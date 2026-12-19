@@ -1,5 +1,7 @@
 // يحاكي لعبة كاملة: حكم + 7 لاعبين
 process.env.PORT = 0;
+process.env.DEMO_BOT_MS = '0';
+process.env.DEMO_JUDGE_MS = '0';
 const { server, rooms } = require('../server.js');
 const assert = require('assert');
 server.listen(0, async () => {
@@ -158,5 +160,152 @@ server.listen(0, async () => {
   console.log('game2:', js.phase, js.winner); assert.equal(js.winner.side,'town'); assert.equal(js.winner.why, 'all_jokers_out');
   ctrl.abort(); console.log('SSE chunks received:', sseGot);
   assert.ok(sseGot > 5);
+
+  const waitPhase = async (code, tok, phases, ms = 2000) => {
+    const want = new Set(Array.isArray(phases) ? phases : [phases]);
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      const s = await state(code, tok);
+      if (want.has(s.phase)) return s;
+      await new Promise(r => setTimeout(r, 20));
+    }
+    const s = await state(code, tok);
+    throw new Error('timeout waiting for ' + [...want] + ' got ' + s.phase);
+  };
+  const otherAlive = (s) => s.players.find(p => p.alive && (!s.me || p.id !== s.me.id));
+
+  // Demo Mode: King can test the nightly check with bots
+  const kingDemo = await post('/api/demo', { role: 'king' });
+  assert.equal(kingDemo.status, 200);
+  assert.equal(kingDemo.j.demo, true);
+  const KC = kingDemo.j.code, KT = kingDemo.j.token;
+  let kingView = await state(KC, KT);
+  assert.equal(kingView.demo, true);
+  assert.equal(kingView.autoJudge, true);
+  assert.equal(kingView.isJudge, false);
+  assert.equal(kingView.players.length, 6);
+  assert.equal(kingView.players.filter(p => p.bot).length, 5);
+  assert.equal(kingView.me.role, 'king');
+  assert.equal(kingView.jokers, 1);
+  const joinDemo = await post('/api/join', { code: KC, name: 'ضيف' });
+  assert.equal(joinDemo.status, 400);
+  assert.equal(joinDemo.j.error, 'demo_no_join');
+  const playUntilNight = async (code, tok) => {
+    for (let i = 0; i < 24; i++) {
+      let s = await state(code, tok);
+      if (s.phase === 'night' || s.phase === 'ended') return s;
+      if (s.phase === 'day' || s.phase === 'defense' || s.phase === 'day_result' || s.phase === 'dawn' || s.phase === 'tie') {
+        await post('/api/action', { code, token: tok, action: { type: 'demoContinue' } });
+      } else if (s.phase === 'nominate' && s.me && s.me.alive && !s.nominate.mine) {
+        assert.ok(s.nominate.voted >= 1); // bots nominated without getting stuck
+        const t = otherAlive(s); if (t) await post('/api/action', { code, token: tok, action: { type: 'nominate', id: t.id } });
+      } else if (s.phase === 'verdict' && s.me && s.me.alive && s.accused !== s.me.id && !s.verdict.mine) {
+        await post('/api/action', { code, token: tok, action: { type: 'verdict', value: 'out' } });
+      } else {
+        await new Promise(r => setTimeout(r, 20));
+      }
+    }
+    return state(code, tok);
+  };
+  kingView = await playUntilNight(KC, KT);
+  if (kingView.phase === 'night' && kingView.me.alive) {
+    const checkTarget = otherAlive(kingView);
+    const checked = await post('/api/action', { code: KC, token: KT, action: { type: 'kingCheck', id: checkTarget.id } });
+    assert.equal(checked.status, 200);
+    kingView = await state(KC, KT);
+    assert.equal(kingView.kingChecks.length, 1);
+    assert.equal(typeof kingView.kingChecks[0].isJoker, 'boolean');
+    if (kingView.phase === 'night') {
+      assert.equal(kingView.night.kingCheck.target, checkTarget.id);
+      assert.equal(typeof kingView.night.kingCheck.isJoker, 'boolean');
+    }
+    kingView = await waitPhase(KC, KT, ['dawn', 'day', 'nominate', 'ended']);
+  }
+  const restart = await post('/api/action', { code: KC, token: KT, action: { type: 'demoRestart' } });
+  assert.equal(restart.status, 200);
+  kingView = await state(KC, KT);
+  assert.equal(kingView.demo, true);
+  assert.equal(kingView.me.role, 'king');
+  assert.ok(['day', 'nominate'].includes(kingView.phase));
+  console.log('demo king:', kingView.phase, 'checks ok');
+
+  // Demo Mode: Queen cannot repeat last night's protection
+  const queenDemo = await post('/api/demo', { role: 'queen' });
+  const QC = queenDemo.j.code, QT = queenDemo.j.token;
+  let queenView = await state(QC, QT);
+  assert.equal(queenView.me.role, 'queen');
+  queenView = await playUntilNight(QC, QT);
+  if (queenView.phase === 'night' && queenView.me.alive) {
+    const first = queenView.players.find(p => p.alive);
+    assert.equal((await post('/api/action', { code: QC, token: QT, action: { type: 'protect', id: first.id } })).status, 200);
+    await post('/api/action', { code: QC, token: QT, action: { type: 'demoContinue' } });
+    queenView = await playUntilNight(QC, QT);
+    if (queenView.phase === 'night' && queenView.me.alive && queenView.lastProtected) {
+      const repeat = await post('/api/action', { code: QC, token: QT, action: { type: 'protect', id: queenView.lastProtected } });
+      assert.equal(repeat.status, 400);
+      assert.equal(repeat.j.error, 'queen_protect_repeat');
+    }
+  }
+  console.log('demo queen: protect rules ok');
+
+  // Demo Mode: Judge controls with bots filling every player action
+  const judgeDemo = await post('/api/demo', { role: 'judge' });
+  assert.equal(judgeDemo.status, 200);
+  const JC = judgeDemo.j.code, JT = judgeDemo.j.token;
+  let judgeView = await state(JC, JT);
+  assert.equal(judgeView.demo, true);
+  assert.equal(judgeView.isJudge, true);
+  assert.equal(judgeView.autoJudge, false);
+  assert.equal(judgeView.phase, 'lobby');
+  assert.equal(judgeView.players.length, 6);
+  assert.ok(judgeView.players.every(p => p.bot && p.ready));
+  const JA = (action) => post('/api/action', { code: JC, token: JT, action });
+  assert.equal((await JA({ type: 'start' })).status, 200);
+  judgeView = await state(JC, JT);
+  assert.equal(judgeView.phase, 'day');
+  assert.equal(judgeView.players.filter(p => p.role).length, 6);
+  assert.equal((await JA({ type: 'openNominate' })).status, 200);
+  judgeView = await waitPhase(JC, JT, 'nominate');
+  assert.equal(judgeView.nominate.voted, 6);
+  assert.equal((await JA({ type: 'closeNominate' })).status, 200);
+  judgeView = await state(JC, JT);
+  if (judgeView.phase === 'tie') assert.equal((await JA({ type: 'pickAccused', id: judgeView.tie[0] })).status, 200);
+  judgeView = await state(JC, JT);
+  assert.equal(judgeView.phase, 'defense');
+  assert.ok(judgeView.defenseSec <= 8);
+  assert.equal((await JA({ type: 'endDefense' })).status, 200);
+  judgeView = await waitPhase(JC, JT, ['verdict', 'day_result', 'ended']);
+  if (judgeView.phase === 'verdict') {
+    assert.ok(judgeView.verdict.voted >= 1);
+    if (judgeView.verdict.voted < judgeView.verdict.total) assert.equal((await JA({ type: 'closeVerdict' })).status, 200);
+    else judgeView = await waitPhase(JC, JT, ['day_result', 'ended']);
+  }
+  judgeView = await state(JC, JT);
+  if (judgeView.phase === 'verdict') assert.equal((await JA({ type: 'closeVerdict' })).status, 200);
+  judgeView = await state(JC, JT);
+  if (judgeView.phase === 'day_result') {
+    assert.equal((await JA({ type: 'startNight' })).status, 200);
+    judgeView = await waitPhase(JC, JT, ['night', 'ended']);
+  }
+  if (judgeView.phase === 'night') {
+    const jokersAlive = judgeView.players.filter(p => p.alive && p.role === 'joker');
+    assert.ok(jokersAlive.every(j => judgeView.night.jokerVotes[j.id]));
+    const queenAlive = judgeView.players.some(p => p.alive && p.role === 'queen');
+    if (queenAlive) assert.ok(judgeView.night.protect);
+    const kingAlive = judgeView.players.some(p => p.alive && p.role === 'king');
+    if (kingAlive) assert.ok(judgeView.night.kingCheck);
+    assert.equal((await JA({ type: 'endNight' })).status, 200);
+    judgeView = await state(JC, JT);
+    assert.ok(['dawn', 'ended'].includes(judgeView.phase));
+  }
+  const html = await fetch(base + '/').then(r => r.text());
+  assert.ok(html.includes('جرّب لعبة تجريبية'));
+  assert.ok(html.includes('Try Demo Game'));
+  const normal = await post('/api/create', { name: 'مضيف' });
+  const normalState = await state(normal.j.code, normal.j.token);
+  assert.equal(normalState.demo, false);
+  assert.equal(normalState.defenseSec, 60);
+  console.log('demo judge: bots completed phases');
+
   console.log('ALL OK'); process.exit(0);
 });

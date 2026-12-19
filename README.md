@@ -5,7 +5,8 @@ A party game played on phones, in Arabic or English. One person hosts and become
 - `server.js`: the game server (Node.js, no database; games live in memory and are cleared after 12 idle hours). Player-facing messages are sent as keys so each phone can show them in its own language.
 - `public/index.html`: the whole phone app. Arabic is the default (right to left). A language switcher stores the choice in `localStorage` and updates `lang` / `dir` for English (left to right).
 - `install.sh`: sets up or updates the game on the server at game.oliplanner.com
-- `tests/game-flow.test.js`: plays two full games with simulated players (`node tests/game-flow.test.js`)
+- Demo Mode: from the home screen, a solo player can start a 6-player practice game with bots, pick a role (including Judge), and play through every phase in Arabic or English.
+- `tests/game-flow.test.js`: plays two full games with simulated players, then Demo Mode as King and as Judge (`node tests/game-flow.test.js`)
 
 Run locally: `npm install && npm start`, then open http://localhost:3000
 
