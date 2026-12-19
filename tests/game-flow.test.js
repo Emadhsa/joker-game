@@ -38,7 +38,15 @@ server.listen(0, async () => {
   const jkS = await state(code, toks[jk[0]]);
   assert.equal(jkS.players.filter(p => p.role).length, 2);
   const queen = names.find(n => roles[n] === 'queen'), king = names.find(n => roles[n] === 'king');
-  const qs = await state(code, toks[queen]); assert.equal(qs.players.find(p=>p.name===king).role, 'king');
+  const qs = await state(code, toks[queen]);
+  const ks = await state(code, toks[king]);
+  // (a) King and Queen cannot see each other's roles
+  assert.equal(qs.players.find(p => p.name === king).role, null);
+  assert.equal(ks.players.find(p => p.name === queen).role, null);
+  assert.equal(qs.players.filter(p => p.role).length, 1);
+  assert.equal(ks.players.filter(p => p.role).length, 1);
+  assert.equal(qs.kingChecks, undefined);
+  assert.equal(cs.kingChecks, undefined);
   const id = (n) => js.players.find(p => p.name === n).id;
   // Day 1: everyone accuses joker[0]
   await A(J, { type: 'openNominate' });
@@ -57,11 +65,52 @@ server.listen(0, async () => {
   // Night 1: remaining joker targets king, queen protects king -> saved
   await A(J, { type: 'startNight' });
   assert.equal((await A(toks[jk[1]], { type: 'jokerTarget', id: id(jk[0]) })).status, 400); // dead/joker
+  // (c) King cannot inspect themselves
+  const selfCheck = await A(toks[king], { type: 'kingCheck', id: id(king) });
+  assert.equal(selfCheck.status, 400);
+  assert.equal(selfCheck.j.error, 'king_check_self');
+  // non-king cannot inspect
+  assert.equal((await A(toks[queen], { type: 'kingCheck', id: id(cit) })).status, 400);
+  assert.equal((await A(toks[cit], { type: 'kingCheck', id: id(jk[1]) })).status, 400);
+  // (b) King inspects one player and learns strictly Joker vs not-Joker
+  const checkJoker = await A(toks[king], { type: 'kingCheck', id: id(jk[1]) });
+  assert.equal(checkJoker.status, 200);
+  let kingNight = await state(code, toks[king]);
+  assert.equal(kingNight.night.kingCheck.target, id(jk[1]));
+  assert.equal(kingNight.night.kingCheck.isJoker, true);
+  assert.equal(Object.keys(kingNight.night.kingCheck).sort().join(','), 'isJoker,target');
+  assert.equal(kingNight.kingChecks.length, 1);
+  assert.equal(kingNight.kingChecks[0].isJoker, true);
+  assert.equal(kingNight.kingChecks[0].name, jk[1]);
+  assert.equal(kingNight.players.find(p => p.name === jk[1]).role, null); // still no full role leak
+  // (c) King cannot inspect a second player in the same night
+  const secondCheck = await A(toks[king], { type: 'kingCheck', id: id(cit) });
+  assert.equal(secondCheck.status, 400);
+  assert.equal(secondCheck.j.error, 'king_check_locked');
+  kingNight = await state(code, toks[king]);
+  assert.equal(kingNight.night.kingCheck.target, id(jk[1]));
+  assert.equal(kingNight.kingChecks.length, 1);
+  // Judge sees who the King checked, without needing the private yes/no payload shape of the King
+  js = await state(code, J);
+  assert.equal(js.night.kingCheck, id(jk[1]));
+  assert.equal(js.kingChecks, undefined);
+  // (d) other players cannot see the King's inspection results
+  for (const n of names) {
+    if (n === king || n === jk[0]) continue;
+    const other = await state(code, toks[n]);
+    assert.equal(other.kingChecks, undefined);
+    assert.equal(other.night && other.night.kingCheck, undefined);
+  }
   await A(toks[jk[1]], { type: 'jokerTarget', id: id(king) });
   await A(toks[queen], { type: 'protect', id: id(king) });
   await A(J, { type: 'endNight' });
   js = await state(code, J); assert.equal(js.phase, 'dawn'); assert.equal(js.result.killed, null);
   assert.equal(js.log.at(-1).key, 'night_safe');
+  const kingDawn = await state(code, toks[king]);
+  assert.equal(kingDawn.kingChecks.length, 1);
+  assert.equal(kingDawn.kingChecks[0].isJoker, true);
+  const queenDawn = await state(code, toks[queen]);
+  assert.equal(queenDawn.kingChecks, undefined);
   console.log('night1:', js.log.at(-1));
   // Day 2: vote a citizen, 3 of 5 say stay -> stays
   await A(J, { type: 'startDay' }); await A(J, { type: 'openNominate' });
@@ -70,10 +119,21 @@ server.listen(0, async () => {
   const voters = names.filter(n => n !== jk[0] && n !== cit);
   for (const [i, n] of voters.entries()) await A(toks[n], { type: 'verdict', value: i < 2 ? 'out' : 'stay' });
   js = await state(code, J); assert.equal(js.result.out, false); assert.equal(js.log.at(-1).key, 'voted_stay'); console.log('day2:', js.log.at(-1));
-  // Night 2: queen can't protect king twice
+  // Night 2: queen can't protect king twice; king can check again and gets not-Joker for the Queen
   await A(J, { type: 'startNight' });
   assert.equal((await A(toks[queen], { type: 'protect', id: id(king) })).status, 400);
   await A(toks[queen], { type: 'protect', id: id(queen) });
+  const checkQueen = await A(toks[king], { type: 'kingCheck', id: id(queen) });
+  assert.equal(checkQueen.status, 200);
+  kingNight = await state(code, toks[king]);
+  assert.equal(kingNight.night.kingCheck.target, id(queen));
+  assert.equal(kingNight.night.kingCheck.isJoker, false);
+  assert.equal(kingNight.players.find(p => p.name === queen).role, null);
+  assert.equal(kingNight.kingChecks.length, 2);
+  assert.equal(kingNight.kingChecks[1].isJoker, false);
+  const citNight2 = await state(code, toks[cit]);
+  assert.equal(citNight2.kingChecks, undefined);
+  assert.equal(citNight2.night.kingCheck, undefined);
   await A(toks[jk[1]], { type: 'jokerTarget', id: id(king) });
   await A(J, { type: 'endNight' });
   js = await state(code, J); assert.equal(js.phase, 'ended'); assert.equal(js.winner.side, 'jokers'); assert.equal(js.winner.why, 'king_killed');
@@ -81,6 +141,8 @@ server.listen(0, async () => {
   const cEnd = await state(code, toks[cit]); assert.equal(cEnd.players.filter(p=>p.role).length, 7);
   // play again
   await A(J, { type: 'playAgain' }); js = await state(code, J); assert.equal(js.phase, 'lobby'); assert.equal(js.players.length, 7);
+  const kingLobby = await state(code, toks[king]);
+  assert.equal(kingLobby.kingChecks, undefined); // roles cleared, history reset
   // Town-win game: start again, vote out both jokers
   await A(J, { type: 'start' }); js = await state(code, J);
   const r2 = Object.fromEntries(js.players.map(p => [p.name, p.role])); const jj = names.filter(n => r2[n]==='joker');
