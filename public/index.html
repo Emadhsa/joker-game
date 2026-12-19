@@ -86,6 +86,9 @@
   html[lang="en"] .face .rname { font-family:"Nunito","Segoe UI",sans-serif; font-size:32px; }
   .face .goal { font-size:14px; line-height:1.5; opacity:.92; margin-top:4px; }
   .face .mates { margin-top:8px; font-weight:800; font-size:15px; background:rgba(0,0,0,.25); padding:4px 12px; border-radius:12px; }
+  .check-result { font-weight:800; font-size:18px; margin:10px 0 4px; }
+  .check-result.joker { color:var(--red); }
+  .check-result.safe { color:var(--green); }
   .face .hint { position:absolute; bottom:14px; font-size:12px; opacity:.7; }
   .face.king { background:radial-gradient(circle at 50% 30%,#6a4f0a,#2a1f04); border:2px solid var(--gold); color:#ffe9a3; }
   .face.queen { background:radial-gradient(circle at 50% 30%,#5c2185,#1e0a2e); border:2px solid var(--purple); color:#f3d6ff; }
@@ -162,10 +165,10 @@ const I18N = {
     genericError: 'صار خطأ، جرّب مرة ثانية',
     howToPlay: 'طريقة اللعب',
     rule1: 'الحَكَم يبدأ اللعبة، والباقي يدخلون بالرمز أو الرابط أو يمسحون الباركود ويكتبون أسماءهم.',
-    rule2: 'كل لاعب ياخذ بطاقة سرية: ملك واحد، ملكة واحدة، جوكر أو أكثر، والباقي مواطنين.',
+    rule2: 'كل لاعب ياخذ بطاقة سرية: ملك واحد، ملكة واحدة، جوكر أو أكثر، والباقي مواطنين. الملك والملكة ما يعرفون بعض، ولازم يكتشفون هذا أثناء اللعب.',
     rule3: 'في النهار تتناقشون، وبعدها تصوّتون على متهم. المتهم عنده وقت يدافع فيه عن نفسه (دقيقة، والحَكَم يقدر يغيّره).',
     rule4: 'بعد الدفاع تصوّتون مرة ثانية: إذا أكثر من نص اللاعبين قالوا «يطلع»، يطلع من اللعبة وتنكشف بطاقته.',
-    rule5: 'في الليل الجوكرية يختارون شخص يقتلونه، والملكة تختار شخص تحميه.',
+    rule5: 'في الليل الجوكرية يختارون شخص يقتلونه، والملكة تختار شخص تحميه، والملك يسأل عن لاعب واحد فقط ويعرف إذا كان جوكر أو لا.',
     rule6: 'الجوكرية يفوزون إذا قتلوا الملك (أو صار عددهم مثل الباقين). الباقين يفوزون إذا طلّعوا كل الجوكرية.',
     enterName: 'اكتب اسمك',
     checkingGame: 'جاري التحقق من اللعبة…',
@@ -217,15 +220,13 @@ const I18N = {
     hidePhone: 'خبّي الجوال عن اللي جنبك',
     tapToHide: 'اضغط لإخفاء البطاقة',
     matesJoker: 'معك: ',
-    matesQueen: 'الملك: ',
-    matesKing: 'الملكة: ',
     cardMark: '؟',
     role_king: 'الملك',
     role_queen: 'الملكة',
     role_joker: 'جوكر',
     role_citizen: 'مواطن',
-    goal_king: 'خلّك مخفي! الجوكرية يدورون عليك. الملكة تعرفك وتحاول تحميك.',
-    goal_queen: 'أنتِ تعرفين الملك. كل ليلة اختاري شخص تحمينه من الجوكرية، بس ما تقدرين تحمين نفس الشخص ليلتين ورا بعض.',
+    goal_king: 'خلّك مخفي! الجوكرية يدورون عليك. الملكة ما تعرفك وأنت ما تعرفها. كل ليلة اسأل عن لاعب واحد وتعرف فقط إذا كان جوكر أو لا.',
+    goal_queen: 'ما تعرفين مين الملك. كل ليلة اختاري شخص تحمينه من الجوكرية، بس ما تقدرين تحمين نفس الشخص ليلتين ورا بعض.',
     goal_joker: 'أنت وباقي الجوكرية تعرفون بعض. كل ليلة اختاروا شخص تقتلونه. هدفكم توصلون للملك وتقتلونه.',
     goal_citizen: 'ساعد الجماعة تكشف الجوكرية وتطلّعهم بالتصويت قبل ما يوصلون للملك.',
     phase_lobby: 'غرفة الانتظار',
@@ -293,6 +294,18 @@ const I18N = {
     jokerTieRule: 'إذا اختلفتوا، يُختار اللي عليه أكثر أصوات (وإذا تعادلوا، بالقرعة).',
     queenPickProtect: '🛡️ اختاري مين تحمين الليلة:',
     queenRepeat: 'ما تقدرين تحمين {name} الليلة لأنك حميتيه أمس.',
+    kingPickCheck: '👑 اختر لاعب واحد تسأل عنه الليلة:',
+    kingCheckHint: 'تعرف فقط إذا كان جوكر أو لا. بعد ما تسأل، ما تقدر تغيّر اختيارك هالليلة.',
+    kingResultJoker: '{name} جوكر.',
+    kingResultNot: '{name} مو جوكر.',
+    kingCheckLocked: 'سألت عن {name} هالليلة. ما تقدر تسأل عن أحد ثاني.',
+    kingChecksTitle: 'أسئلتك السابقة',
+    kingCheckLine: 'الليلة {n}: {name} — {result}',
+    kingIsJoker: 'جوكر',
+    kingNotJoker: 'مو جوكر',
+    kingChecksJudge: 'الملك سأل عن: ',
+    kingNoCheck: 'ما سأل بعد',
+    kingOut: 'الملك خارج اللعبة',
     decoyPick: 'اختر شخص تشك فيه (هذا الاختيار للتمويه فقط، ما له تأثير):',
     judgeDefault: 'الحَكَم',
     listSep: '، ',
@@ -306,6 +319,8 @@ const I18N = {
     bad_choice: 'اختيار غير صحيح',
     no_votes: 'ما أحد صوّت بعد',
     queen_protect_repeat: 'ما تقدرين تحمين نفس الشخص ليلتين ورا بعض',
+    king_check_self: 'ما تقدر تسأل عن نفسك',
+    king_check_locked: 'سألت عن لاعب هالليلة، وما تقدر تغيّر اختيارك',
     unknown_request: 'طلب غير معروف',
     no_room: 'ما في لعبة بهذا الرمز',
     game_started: 'اللعبة بدأت، انتظر الجولة الجاية',
@@ -342,10 +357,10 @@ const I18N = {
     genericError: 'Something went wrong. Try again.',
     howToPlay: 'How to play',
     rule1: 'The Judge starts the game. Everyone else joins with the code, the link, or by scanning the QR code, then types their name.',
-    rule2: 'Each player gets a secret card: one King, one Queen, one or more Jokers, and the rest are Citizens.',
+    rule2: 'Each player gets a secret card: one King, one Queen, one or more Jokers, and the rest are Citizens. The King and Queen do not know each other and have to figure it out during the game.',
     rule3: 'During the day you talk it over, then vote for a suspect. The accused gets time to defend themselves (one minute by default; the Judge can change it).',
     rule4: 'After the defense, you vote again. If more than half the players say "out," that player is eliminated and their card is revealed.',
-    rule5: 'At night the Jokers choose someone to kill, and the Queen chooses someone to protect.',
+    rule5: 'At night the Jokers choose someone to kill, the Queen chooses someone to protect, and the King asks about one player and learns only whether that player is a Joker.',
     rule6: 'The Jokers win if they kill the King (or if they equal the number of everyone else). Everyone else wins if they vote out every Joker.',
     enterName: 'Enter your name',
     checkingGame: 'Checking the game…',
@@ -397,15 +412,13 @@ const I18N = {
     hidePhone: 'Hide your phone from the people next to you',
     tapToHide: 'Tap to hide the card',
     matesJoker: 'With you: ',
-    matesQueen: 'King: ',
-    matesKing: 'Queen: ',
     cardMark: '?',
     role_king: 'King',
     role_queen: 'Queen',
     role_joker: 'Joker',
     role_citizen: 'Citizen',
-    goal_king: 'Stay hidden! The Jokers are looking for you. The Queen knows who you are and will try to protect you.',
-    goal_queen: "You know who the King is. Each night, choose someone to protect from the Jokers, but you can't protect the same person two nights in a row.",
+    goal_king: 'Stay hidden! The Jokers are looking for you. You and the Queen do not know each other. Each night, ask about one player and learn only whether they are a Joker.',
+    goal_queen: "You do not know who the King is. Each night, choose someone to protect from the Jokers, but you can't protect the same person two nights in a row.",
     goal_joker: 'You and the other Jokers know each other. Each night, choose someone to kill. Your goal is to reach the King and take him out.',
     goal_citizen: 'Help the group find the Jokers and vote them out before they get to the King.',
     phase_lobby: 'Waiting room',
@@ -473,6 +486,18 @@ const I18N = {
     jokerTieRule: 'If you disagree, the player with the most votes is chosen (ties are broken at random).',
     queenPickProtect: '🛡️ Choose who to protect tonight:',
     queenRepeat: "You can't protect {name} tonight because you protected them last night.",
+    kingPickCheck: '👑 Choose one player to ask about tonight:',
+    kingCheckHint: 'You learn only whether they are a Joker. After you ask, you cannot change your choice tonight.',
+    kingResultJoker: '{name} is a Joker.',
+    kingResultNot: '{name} is not a Joker.',
+    kingCheckLocked: 'You asked about {name} tonight. You cannot ask about anyone else.',
+    kingChecksTitle: 'Your past checks',
+    kingCheckLine: 'Night {n}: {name} — {result}',
+    kingIsJoker: 'Joker',
+    kingNotJoker: 'Not a Joker',
+    kingChecksJudge: 'King asked about: ',
+    kingNoCheck: "Hasn't asked yet",
+    kingOut: 'The King is out of the game',
     decoyPick: 'Pick someone you suspect (this choice is only a decoy and has no effect):',
     judgeDefault: 'Judge',
     listSep: ', ',
@@ -486,6 +511,8 @@ const I18N = {
     bad_choice: 'Invalid choice',
     no_votes: 'Nobody has voted yet',
     queen_protect_repeat: "You can't protect the same person two nights in a row",
+    king_check_self: "You can't ask about yourself",
+    king_check_locked: "You already asked about a player tonight, and you can't change your choice",
     unknown_request: 'Unknown request',
     no_room: 'No game found with this code',
     game_started: 'The game has already started. Wait for the next round',
@@ -833,6 +860,7 @@ function render(code, tok) {
     ));
   }
 
+  if (!v.isJudge && v.me && v.me.role === 'king' && v.phase !== 'night') out.push(kingChecksBox(v));
   if (v.log.length) out.push(h('details', { class: 'box' }, h('summary', {}, t('gameLog')), h('ol', { class: 'log' }, v.log.map(l => h('li', {}, formatLog(l))))));
   if (v.isJudge && v.phase !== 'ended') out.push(h('button', { class: 'ghost', onclick: () => { if (confirm(t('endGameConfirm'))) A({ type: 'endGame' }); } }, t('endGame')));
   paint(...out);
@@ -860,8 +888,7 @@ function inviteBox(code) {
 
 function myCard(v) {
   const r = v.me.role;
-  const friends = v.players.filter(p => p.id !== v.me.id && p.role && p.alive && (
-    (r === 'joker' && p.role === 'joker') || (r === 'queen' && p.role === 'king') || (r === 'king' && p.role === 'queen')));
+  const friends = v.players.filter(p => p.id !== v.me.id && p.role && p.alive && r === 'joker' && p.role === 'joker');
   const backArt = svg('back');
   const mark = backArt.querySelector('text');
   if (mark) mark.textContent = t('cardMark');
@@ -870,19 +897,31 @@ function myCard(v) {
       h('div', { class: 'face back' }, backArt, h('div', { style: 'margin-top:14px;font-weight:800;color:var(--gold)' }, t('tapToSee')), h('div', { class: 'hint' }, t('hidePhone'))),
       h('div', { class: 'face front ' + r },
         svg(r, 'art'), h('div', { class: 'rname' }, t('role_' + r)), h('div', { class: 'goal' }, t('goal_' + r)),
-        friends.length ? h('div', { class: 'mates' }, r === 'joker' ? t('matesJoker') : r === 'queen' ? t('matesQueen') : t('matesKing'), listJoin(friends.map(f => f.name))) : null,
+        friends.length ? h('div', { class: 'mates' }, t('matesJoker'), listJoin(friends.map(f => f.name))) : null,
         h('div', { class: 'hint' }, t('tapToHide'))),
     ));
   flip.addEventListener('click', () => { cardShown = !cardShown; flip.classList.toggle('shown', cardShown); });
   return flip;
 }
 
-function pickList(players, picked, onPick, disabledId, counts) {
+function pickList(players, picked, onPick, disabledId, counts, locked) {
   return h('div', {}, players.map(p => h('button', {
     class: 'ghost' + (picked === p.id ? ' picked' : ''),
-    disabled: p.id === disabledId,
+    disabled: locked || p.id === disabledId,
     onclick: () => onPick(p.id),
   }, p.name, counts && counts[p.id] ? h('span', { class: 'count' }, '  · ' + counts[p.id]) : '')));
+}
+function kingChecksBox(v) {
+  const checks = v.kingChecks || [];
+  if (!checks.length) return null;
+  return h('div', { class: 'box' },
+    h('h2', {}, t('kingChecksTitle')),
+    h('ol', { class: 'log' }, checks.map(c => h('li', {}, t('kingCheckLine', {
+      n: c.night,
+      name: c.name,
+      result: c.isJoker ? t('kingIsJoker') : t('kingNotJoker'),
+    })))),
+  );
 }
 
 function phasePanel(v, A, nameOf, alivePlayers) {
@@ -989,6 +1028,7 @@ function nightPanel(v, A, nameOf, alivePlayers, box) {
       h('p', {}, t('jokerChoices')),
       h('ol', { class: 'log' }, Object.keys(jv).length ? Object.entries(jv).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`)) : h('li', {}, t('noNightPicks'))),
       h('p', {}, t('queenProtects'), h('b', {}, v.night.protect ? nameOf(v.night.protect) : (v.players.some(p => p.role === 'queen' && p.alive) ? t('queenNoPick') : t('queenOut')))),
+      h('p', {}, t('kingChecksJudge'), h('b', {}, v.night.kingCheck ? nameOf(v.night.kingCheck) : (v.players.some(p => p.role === 'king' && p.alive) ? t('kingNoCheck') : t('kingOut')))),
       h('button', { class: 'gold', onclick: () => A({ type: 'endNight' }) }, t('endNight')),
     );
   }
@@ -1010,7 +1050,23 @@ function nightPanel(v, A, nameOf, alivePlayers, box) {
       v.lastProtected ? h('p', { class: 'muted' }, t('queenRepeat', { name: nameOf(v.lastProtected) })) : null,
     );
   }
-  // باقي اللاعبين: اختيار شكلي ما له أي تأثير، حتى ما ينكشف الجوكرية والملكة
+  if (me.role === 'king') {
+    const check = v.night.kingCheck;
+    const locked = !!check;
+    const targetName = check ? nameOf(check.target) : '';
+    return box(...head,
+      h('p', {}, t('kingPickCheck')),
+      pickList(alivePlayers.filter(p => p.id !== me.id), check && check.target, id => A({ type: 'kingCheck', id }), null, null, locked),
+      locked
+        ? [
+            h('p', { class: 'check-result ' + (check.isJoker ? 'joker' : 'safe') }, check.isJoker ? t('kingResultJoker', { name: targetName }) : t('kingResultNot', { name: targetName })),
+            h('p', { class: 'muted' }, t('kingCheckLocked', { name: targetName })),
+          ]
+        : h('p', { class: 'muted' }, t('kingCheckHint')),
+      kingChecksBox(v),
+    );
+  }
+  // باقي اللاعبين: اختيار شكلي ما له أي تأثير، حتى ما ينكشف أصحاب الأدوار الليلية
   return box(...head,
     h('p', {}, t('decoyPick')),
     pickList(alivePlayers.filter(p => p.id !== me.id), decoy, id => { decoy = id; render(v.code, localStorage.getItem(tokenKey(v.code))); }),

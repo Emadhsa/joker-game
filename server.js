@@ -68,8 +68,9 @@ function createRoom(judgeName) {
     accused: null,
     defenseEndsAt: 0,
     verdict: {},
-    night: { jokerVotes: {}, protect: null },
+    night: { jokerVotes: {}, protect: null, kingCheck: null },
     lastProtected: null,
+    kingChecks: [],
     result: null,
     winner: null,
     log: [],
@@ -200,7 +201,7 @@ function closeNight(room) {
     killed ? { name: killed.name, role: killed.role } : {}
   );
   room.phase = 'dawn';
-  room.night = { jokerVotes: {}, protect: null };
+  room.night = { jokerVotes: {}, protect: null, kingCheck: null };
   endIfWon(room);
 }
 
@@ -255,7 +256,8 @@ function act(room, who, a) {
       room.result = null;
       room.winner = null;
       room.lastProtected = null;
-      room.night = { jokerVotes: {}, protect: null };
+      room.kingChecks = [];
+      room.night = { jokerVotes: {}, protect: null, kingCheck: null };
       addLog(room, 'game_started', { n, jokers: j });
       return;
     }
@@ -317,7 +319,7 @@ function act(room, who, a) {
     case 'startNight':
       need(isJudge && ['day', 'day_result'].includes(P), 'unavailable');
       room.phase = 'night';
-      room.night = { jokerVotes: {}, protect: null };
+      room.night = { jokerVotes: {}, protect: null, kingCheck: null };
       room.result = null;
       return;
     case 'jokerTarget':
@@ -331,6 +333,17 @@ function act(room, who, a) {
       need(a.id !== room.lastProtected, 'queen_protect_repeat');
       room.night.protect = a.id;
       return;
+    case 'kingCheck': {
+      need(me && me.alive && me.role === 'king' && P === 'night', 'unavailable');
+      need(!room.night.kingCheck, 'king_check_locked');
+      need(a.id !== me.id, 'king_check_self');
+      const target = byId(room, a.id);
+      need(target && target.alive, 'bad_choice');
+      const isJoker = target.role === 'joker';
+      room.night.kingCheck = { target: target.id, isJoker };
+      room.kingChecks.push({ night: room.day, target: target.id, name: target.name, isJoker });
+      return;
+    }
     case 'endNight':
       need(isJudge && P === 'night', 'unavailable');
       closeNight(room);
@@ -348,6 +361,9 @@ function act(room, who, a) {
       room.result = null;
       room.winner = null;
       room.log = [];
+      room.kingChecks = [];
+      room.lastProtected = null;
+      room.night = { jokerVotes: {}, protect: null, kingCheck: null };
       return;
     case 'endGame':
       need(isJudge && P !== 'lobby' && P !== 'ended', 'unavailable');
@@ -370,8 +386,6 @@ function viewFor(room, who) {
     if (!me) return false;
     if (p.id === me.id) return true;
     if (me.role === 'joker' && p.role === 'joker') return true;
-    if (me.role === 'queen' && p.role === 'king') return true;
-    if (me.role === 'king' && p.role === 'queen') return true;
     return false;
   };
   const players = room.players.map((p) => ({
@@ -403,6 +417,7 @@ function viewFor(room, who) {
     winner: room.winner,
     log: room.log,
     lastProtected: me && me.role === 'queen' ? room.lastProtected : undefined,
+    kingChecks: me && me.role === 'king' ? room.kingChecks : undefined,
   };
   // التصويت على المتهم: الأعداد للجميع، ومن صوّت لمن يظهر للحَكَم
   if (room.phase === 'nominate') {
@@ -430,10 +445,13 @@ function viewFor(room, who) {
     if (who.isJudge) {
       v.night.jokerVotes = room.night.jokerVotes;
       v.night.protect = room.night.protect;
+      v.night.kingCheck = room.night.kingCheck ? room.night.kingCheck.target : null;
     } else if (me && me.alive && me.role === 'joker') {
       v.night.jokerVotes = room.night.jokerVotes; // الجوكرية يشوفون اختيارات بعض
     } else if (me && me.alive && me.role === 'queen') {
       v.night.protect = room.night.protect;
+    } else if (me && me.alive && me.role === 'king') {
+      v.night.kingCheck = room.night.kingCheck;
     }
   }
   return v;
