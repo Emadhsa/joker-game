@@ -1,5 +1,6 @@
 // لعبة "مين الجوكر؟" — خادم صغير بدون قاعدة بيانات.
 // كل الألعاب محفوظة في ذاكرة الخادم وتُحذف بعد 12 ساعة بدون نشاط.
+// رسائل اللاعبين تُرسل كمفاتيح حتى يعرضها كل جهاز بلغته.
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -42,7 +43,13 @@ function autoJokers(n) {
   if (n <= 16) return 4;
   return Math.floor(n / 4);
 }
-const ROLE_AR = { king: 'الملك', queen: 'الملكة', joker: 'جوكر', citizen: 'مواطن' };
+
+function fail(code, extra) {
+  const err = new Error(code);
+  err.code = code;
+  err.extra = extra || {};
+  throw err;
+}
 
 // ---------- منطق اللعبة ----------
 function createRoom(judgeName) {
@@ -82,8 +89,8 @@ function jokerCount(room) {
   return Math.max(1, Math.min(want, Math.max(1, n - 3)));
 }
 
-function addLog(room, text) {
-  room.log.push(text);
+function addLog(room, key, params) {
+  room.log.push({ key, params: params || {} });
   if (room.log.length > 60) room.log.shift();
 }
 
@@ -92,9 +99,9 @@ function checkWinner(room) {
   const king = room.players.find((p) => p.role === 'king');
   const jokers = a.filter((p) => p.role === 'joker').length;
   const others = a.length - jokers;
-  if (king && !king.alive) return { side: 'jokers', why: 'قُتل الملك' };
-  if (jokers === 0) return { side: 'town', why: 'خرج كل الجوكرية' };
-  if (jokers >= others) return { side: 'jokers', why: 'صار عدد الجوكرية مثل عدد الباقين أو أكثر' };
+  if (king && !king.alive) return { side: 'jokers', why: 'king_killed' };
+  if (jokers === 0) return { side: 'town', why: 'all_jokers_out' };
+  if (jokers >= others) return { side: 'jokers', why: 'jokers_majority' };
   return null;
 }
 function endIfWon(room) {
@@ -103,7 +110,7 @@ function endIfWon(room) {
   room.winner = w;
   room.phase = 'ended';
   clearTimer(room);
-  addLog(room, w.side === 'jokers' ? `فاز الجوكرية: ${w.why}` : `فاز الملك وجماعته: ${w.why}`);
+  addLog(room, w.side === 'jokers' ? 'jokers_won' : 'town_won', { why: w.why });
   return true;
 }
 function clearTimer(room) {
@@ -124,7 +131,7 @@ function startDefense(room, accusedId) {
   room.phase = 'defense';
   const ms = process.env.DEFENSE_MS ? DEFENSE_MS : room.defenseSec * 1000;
   room.defenseEndsAt = Date.now() + ms;
-  addLog(room, `${byId(room, accusedId).name} متهم، ومعه ${room.defenseSec} ثانية يدافع عن نفسه`);
+  addLog(room, 'accused_defense', { name: byId(room, accusedId).name, sec: room.defenseSec });
   clearTimer(room);
   room.timer = setTimeout(() => {
     if (room.phase === 'defense') {
@@ -158,9 +165,9 @@ function closeVerdict(room) {
   };
   if (out) {
     acc.alive = false;
-    addLog(room, `${acc.name} طلع من اللعبة بالتصويت (${outVotes} من ${voters.length}) وكان ${ROLE_AR[acc.role]}`);
+    addLog(room, 'voted_out', { name: acc.name, outVotes, total: voters.length, role: acc.role });
   } else {
-    addLog(room, `${acc.name} بقي في اللعبة (${outVotes} فقط صوّتوا لإخراجه من ${voters.length})`);
+    addLog(room, 'voted_stay', { name: acc.name, outVotes, total: voters.length });
   }
   room.accused = null;
   room.phase = 'day_result';
@@ -189,48 +196,49 @@ function closeNight(room) {
     : { kind: 'night', killed: null };
   addLog(
     room,
-    killed ? `في الليل قتل الجوكرية ${killed.name} وكان ${ROLE_AR[killed.role]}` : 'مرّت الليلة ولم يُقتل أحد'
+    killed ? 'night_kill' : 'night_safe',
+    killed ? { name: killed.name, role: killed.role } : {}
   );
   room.phase = 'dawn';
   room.night = { jokerVotes: {}, protect: null };
   endIfWon(room);
 }
 
-// كل الإجراءات. ترجع رسالة خطأ بالعربي أو null.
+// كل الإجراءات. ترجع رمز خطأ أو null.
 function act(room, who, a) {
   const isJudge = who.isJudge;
   const me = who.player;
   const P = room.phase;
-  const need = (cond, msg) => {
-    if (!cond) throw new Error(msg);
+  const need = (cond, code, extra) => {
+    if (!cond) fail(code, extra);
   };
   switch (a.type) {
     // ---- اللوبي ----
     case 'ready':
-      need(me && P === 'lobby', 'غير متاح');
+      need(me && P === 'lobby', 'unavailable');
       me.ready = !!a.value;
       return;
     case 'rename':
-      need(me && P === 'lobby', 'غير متاح');
-      need(cleanName(a.name), 'اكتب اسمك');
+      need(me && P === 'lobby', 'unavailable');
+      need(cleanName(a.name), 'need_name');
       me.name = cleanName(a.name);
       return;
     case 'kick':
-      need(isJudge && P === 'lobby', 'فقط الحَكَم');
+      need(isJudge && P === 'lobby', 'judge_only');
       room.players = room.players.filter((p) => p.id !== a.id);
       return;
     case 'setJokers':
-      need(isJudge && P === 'lobby', 'فقط الحَكَم');
+      need(isJudge && P === 'lobby', 'judge_only');
       room.jokersSetting = Math.max(0, Math.min(10, parseInt(a.value, 10) || 0));
       return;
     case 'setDefense':
-      need(isJudge && P === 'lobby', 'فقط الحَكَم');
+      need(isJudge && P === 'lobby', 'judge_only');
       room.defenseSec = Math.max(15, Math.min(300, parseInt(a.value, 10) || 60));
       return;
     case 'start': {
-      need(isJudge && P === 'lobby', 'فقط الحَكَم');
+      need(isJudge && P === 'lobby', 'judge_only');
       const n = room.players.length;
-      need(n >= MIN_PLAYERS, `لازم ${MIN_PLAYERS} لاعبين على الأقل`);
+      need(n >= MIN_PLAYERS, 'min_players', { n: MIN_PLAYERS });
       const j = jokerCount(room);
       const roles = ['king', 'queen'];
       for (let i = 0; i < j; i++) roles.push('joker');
@@ -248,31 +256,31 @@ function act(room, who, a) {
       room.winner = null;
       room.lastProtected = null;
       room.night = { jokerVotes: {}, protect: null };
-      addLog(room, `بدأت اللعبة: ${n} لاعبين، منهم ${j} جوكر`);
+      addLog(room, 'game_started', { n, jokers: j });
       return;
     }
     // ---- النهار ----
     case 'startDay':
-      need(isJudge && P === 'dawn', 'غير متاح');
+      need(isJudge && P === 'dawn', 'unavailable');
       room.day++;
       room.phase = 'day';
       return;
     case 'openNominate':
-      need(isJudge && P === 'day', 'غير متاح');
+      need(isJudge && P === 'day', 'unavailable');
       room.phase = 'nominate';
       room.nominate = {};
       room.result = null;
       return;
     case 'nominate':
-      need(me && me.alive && P === 'nominate', 'غير متاح');
-      need(a.id !== me.id, 'ما تقدر تصوّت على نفسك');
-      need(a.id === null || (byId(room, a.id) && byId(room, a.id).alive), 'اختيار غير صحيح');
+      need(me && me.alive && P === 'nominate', 'unavailable');
+      need(a.id !== me.id, 'self_vote');
+      need(a.id === null || (byId(room, a.id) && byId(room, a.id).alive), 'bad_choice');
       room.nominate[me.id] = a.id;
       return;
     case 'closeNominate': {
-      need(isJudge && P === 'nominate', 'غير متاح');
+      need(isJudge && P === 'nominate', 'unavailable');
       const top = topVoted(room.nominate);
-      need(top.length, 'ما أحد صوّت بعد');
+      need(top.length, 'no_votes');
       if (top.length === 1) startDefense(room, top[0]);
       else {
         room.tie = top;
@@ -281,25 +289,25 @@ function act(room, who, a) {
       return;
     }
     case 'pickAccused':
-      need(isJudge && P === 'tie' && room.tie.includes(a.id), 'غير متاح');
+      need(isJudge && P === 'tie' && room.tie.includes(a.id), 'unavailable');
       startDefense(room, a.id);
       return;
     case 'endDefense':
-      need(isJudge && P === 'defense', 'غير متاح');
+      need(isJudge && P === 'defense', 'unavailable');
       openVerdict(room);
       return;
     case 'verdict':
-      need(me && me.alive && P === 'verdict' && me.id !== room.accused, 'غير متاح');
-      need(a.value === 'out' || a.value === 'stay', 'اختيار غير صحيح');
+      need(me && me.alive && P === 'verdict' && me.id !== room.accused, 'unavailable');
+      need(a.value === 'out' || a.value === 'stay', 'bad_choice');
       room.verdict[me.id] = a.value;
       if (verdictVoters(room).every((p) => room.verdict[p.id])) closeVerdict(room);
       return;
     case 'closeVerdict':
-      need(isJudge && P === 'verdict', 'غير متاح');
+      need(isJudge && P === 'verdict', 'unavailable');
       closeVerdict(room);
       return;
     case 'cancelVote':
-      need(isJudge && ['nominate', 'tie', 'defense', 'verdict'].includes(P), 'غير متاح');
+      need(isJudge && ['nominate', 'tie', 'defense', 'verdict'].includes(P), 'unavailable');
       clearTimer(room);
       room.accused = null;
       room.tie = [];
@@ -307,29 +315,29 @@ function act(room, who, a) {
       return;
     // ---- الليل ----
     case 'startNight':
-      need(isJudge && ['day', 'day_result'].includes(P), 'غير متاح');
+      need(isJudge && ['day', 'day_result'].includes(P), 'unavailable');
       room.phase = 'night';
       room.night = { jokerVotes: {}, protect: null };
       room.result = null;
       return;
     case 'jokerTarget':
-      need(me && me.alive && me.role === 'joker' && P === 'night', 'غير متاح');
-      need(byId(room, a.id) && byId(room, a.id).alive && byId(room, a.id).role !== 'joker', 'اختيار غير صحيح');
+      need(me && me.alive && me.role === 'joker' && P === 'night', 'unavailable');
+      need(byId(room, a.id) && byId(room, a.id).alive && byId(room, a.id).role !== 'joker', 'bad_choice');
       room.night.jokerVotes[me.id] = a.id;
       return;
     case 'protect':
-      need(me && me.alive && me.role === 'queen' && P === 'night', 'غير متاح');
-      need(byId(room, a.id) && byId(room, a.id).alive, 'اختيار غير صحيح');
-      need(a.id !== room.lastProtected, 'ما تقدرين تحمين نفس الشخص ليلتين ورا بعض');
+      need(me && me.alive && me.role === 'queen' && P === 'night', 'unavailable');
+      need(byId(room, a.id) && byId(room, a.id).alive, 'bad_choice');
+      need(a.id !== room.lastProtected, 'queen_protect_repeat');
       room.night.protect = a.id;
       return;
     case 'endNight':
-      need(isJudge && P === 'night', 'غير متاح');
+      need(isJudge && P === 'night', 'unavailable');
       closeNight(room);
       return;
     // ---- النهاية ----
     case 'playAgain':
-      need(isJudge && P === 'ended', 'غير متاح');
+      need(isJudge && P === 'ended', 'unavailable');
       room.phase = 'lobby';
       room.players.forEach((p) => {
         p.role = null;
@@ -342,13 +350,13 @@ function act(room, who, a) {
       room.log = [];
       return;
     case 'endGame':
-      need(isJudge && P !== 'lobby' && P !== 'ended', 'غير متاح');
+      need(isJudge && P !== 'lobby' && P !== 'ended', 'unavailable');
       clearTimer(room);
-      room.winner = { side: 'none', why: 'أنهى الحَكَم اللعبة' };
+      room.winner = { side: 'none', why: 'judge_ended' };
       room.phase = 'ended';
       return;
     default:
-      throw new Error('طلب غير معروف');
+      fail('unknown_request');
   }
 }
 
@@ -460,6 +468,9 @@ function send(res, status, obj) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
+function sendErr(res, status, code, extra) {
+  send(res, status, { error: code, ...(extra || {}) });
+}
 function readBody(req) {
   return new Promise((resolve) => {
     let d = '';
@@ -498,24 +509,24 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && p === '/api/room') {
       const room = rooms.get(url.searchParams.get('code'));
-      if (!room) return send(res, 404, { error: 'ما في لعبة بهذا الرمز' });
+      if (!room) return sendErr(res, 404, 'no_room');
       return send(res, 200, { code: room.code, phase: room.phase, judgeName: room.judge.name, count: room.players.length });
     }
     if (req.method === 'POST' && p === '/api/create') {
       const b = await readBody(req);
-      const name = cleanName(b.name) || 'الحَكَم';
+      const name = cleanName(b.name);
       const room = createRoom(name);
       return send(res, 200, { code: room.code, token: room.judge.token });
     }
     if (req.method === 'POST' && p === '/api/join') {
       const b = await readBody(req);
       const room = rooms.get(String(b.code || ''));
-      if (!room) return send(res, 404, { error: 'ما في لعبة بهذا الرمز' });
+      if (!room) return sendErr(res, 404, 'no_room');
       const name = cleanName(b.name);
-      if (!name) return send(res, 400, { error: 'اكتب اسمك' });
-      if (room.phase !== 'lobby') return send(res, 400, { error: 'اللعبة بدأت، انتظر الجولة الجاية' });
-      if (room.players.length >= MAX_PLAYERS) return send(res, 400, { error: 'اللعبة ممتلئة' });
-      if (room.players.some((x) => x.name === name)) return send(res, 400, { error: 'هذا الاسم مستخدم، اختر اسم ثاني' });
+      if (!name) return sendErr(res, 400, 'need_name');
+      if (room.phase !== 'lobby') return sendErr(res, 400, 'game_started');
+      if (room.players.length >= MAX_PLAYERS) return sendErr(res, 400, 'room_full');
+      if (room.players.some((x) => x.name === name)) return sendErr(res, 400, 'name_taken');
       const player = { id: pid(), token: token(), name, role: null, alive: true, ready: false };
       room.players.push(player);
       broadcast(room);
@@ -524,14 +535,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/state') {
       const room = rooms.get(url.searchParams.get('code'));
       const who = room && whoFrom(room, url.searchParams.get('token'));
-      if (!who) return send(res, 404, { error: 'gone' });
+      if (!who) return sendErr(res, 404, 'gone');
       return send(res, 200, viewFor(room, who));
     }
     if (req.method === 'GET' && p === '/api/events') {
       const room = rooms.get(url.searchParams.get('code'));
       const tok = url.searchParams.get('token');
       const who = room && whoFrom(room, tok);
-      if (!who) return send(res, 404, { error: 'gone' });
+      if (!who) return sendErr(res, 404, 'gone');
       res.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
@@ -554,11 +565,11 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       const room = rooms.get(String(b.code || ''));
       const who = room && whoFrom(room, b.token);
-      if (!who) return send(res, 404, { error: 'انتهت الجلسة' });
+      if (!who) return sendErr(res, 404, 'session_ended');
       try {
         act(room, who, b.action || {});
       } catch (e) {
-        return send(res, 400, { error: e.message });
+        return sendErr(res, 400, e.code || 'generic_error', e.extra);
       }
       broadcast(room);
       return send(res, 200, { ok: true });
@@ -567,7 +578,7 @@ const server = http.createServer(async (req, res) => {
     res.end('Not found');
   } catch (e) {
     console.error(e);
-    send(res, 500, { error: 'خطأ في الخادم' });
+    sendErr(res, 500, 'server_error');
   }
 });
 

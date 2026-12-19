@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14121f">
 <title>مين الجوكر؟</title>
+<script>
+(function () {
+  try {
+    var lang = localStorage.getItem('kj_lang') === 'en' ? 'en' : 'ar';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    if (lang === 'en') document.title = "Who's the Joker?";
+  } catch (e) {}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Nunito:wght@400;700;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#120f24; --card:rgba(33,29,58,.82); --line:#3a3462; --text:#f6f2ff; --muted:#b0a8d6; --gold:#f5c542; --red:#ff5a6e; --green:#38d39f; --blue:#6c8cff; --purple:#c77dff; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -17,6 +27,7 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23f5c542' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E"),
       linear-gradient(180deg,#1b1638,#120f24 60%);
     transition: background .8s; }
+  html[lang="en"] body { font-family:"Nunito","Segoe UI",system-ui,sans-serif; }
   body.night { background:
       radial-gradient(circle at 85% 6%, rgba(220,230,255,.22) 0 30px, transparent 31px),
       radial-gradient(ellipse at 50% 0, rgba(80,110,255,.18), transparent 60%),
@@ -24,6 +35,7 @@
       linear-gradient(180deg,#070a1e,#0b0b1a); }
   main { max-width:520px; margin:0 auto; padding:14px 14px 70px; }
   h1 { font-family:"Reem Kufi","Cairo",sans-serif; font-size:38px; margin:10px 0 2px; text-align:center; color:var(--gold); text-shadow:0 2px 18px rgba(245,197,66,.35); }
+  html[lang="en"] h1 { font-family:"Nunito","Segoe UI",sans-serif; font-size:34px; letter-spacing:-.02em; }
   h2 { font-size:20px; margin:0 0 10px; font-weight:800; }
   .logo { width:96px; height:96px; display:block; margin:6px auto 0; filter:drop-shadow(0 6px 18px rgba(255,90,110,.35)); }
   .sub { color:var(--muted); text-align:center; margin:0 0 16px; }
@@ -52,7 +64,7 @@
   ul.players li:last-child { border-bottom:0; }
   .dead { opacity:.45; }
   .dead > span:first-child { text-decoration:line-through; }
-  .tag { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; padding:2px 10px 2px 8px; border-radius:20px; background:#2d2848; color:var(--muted); white-space:nowrap; }
+  .tag { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; padding-block:2px; padding-inline:8px 10px; border-radius:20px; background:#2d2848; color:var(--muted); white-space:nowrap; }
   .tag svg { width:20px; height:20px; }
   .tag.king { background:#4a3b0a; color:var(--gold); }
   .tag.queen { background:#3d1f4a; color:#e8a6ff; }
@@ -71,6 +83,7 @@
   .face.front { transform:rotateY(180deg); }
   .face .art { width:62%; margin-bottom:4px; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
   .face .rname { font-family:"Reem Kufi","Cairo",sans-serif; font-size:36px; font-weight:700; line-height:1.2; }
+  html[lang="en"] .face .rname { font-family:"Nunito","Segoe UI",sans-serif; font-size:32px; }
   .face .goal { font-size:14px; line-height:1.5; opacity:.92; margin-top:4px; }
   .face .mates { margin-top:8px; font-weight:800; font-size:15px; background:rgba(0,0,0,.25); padding:4px 12px; border-radius:12px; }
   .face .hint { position:absolute; bottom:14px; font-size:12px; opacity:.7; }
@@ -81,6 +94,7 @@
   .judgebar { display:flex; align-items:center; gap:12px; background:linear-gradient(90deg,rgba(76,111,216,.35),rgba(76,111,216,.08)); border:1px solid #4c6fd8; border-radius:16px; padding:10px 14px; margin:10px 0; }
   .judgebar svg { width:52px; height:52px; flex:none; }
   .judgebar b { font-family:"Reem Kufi","Cairo",sans-serif; font-size:22px; display:block; }
+  html[lang="en"] .judgebar b { font-family:"Nunito","Segoe UI",sans-serif; }
   /* المؤقت */
   .ring { position:relative; width:210px; height:210px; margin:6px auto; }
   .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
@@ -92,6 +106,7 @@
   .ring.low .timer { color:var(--red); animation:pulse 1s infinite; }
   @keyframes pulse { 50% { transform:scale(1.08); } }
   .banner { text-align:center; font-family:"Reem Kufi","Cairo",sans-serif; font-size:28px; padding:18px; border-radius:18px; margin-top:10px; }
+  html[lang="en"] .banner { font-family:"Nunito","Segoe UI",sans-serif; font-size:26px; }
   .banner svg { width:90px; display:block; margin:0 auto 6px; }
   .banner.jokers { background:radial-gradient(circle,#7a1428,#2a0710); color:#ffd0d6; border:2px solid var(--red); }
   .banner.town { background:radial-gradient(circle,#6a4f0a,#2a1f04); color:#ffe9a3; border:2px solid var(--gold); }
@@ -107,6 +122,17 @@
   .stepper .val { font-size:26px; font-weight:800; min-width:100px; text-align:center; }
   .fade { animation:fade .35s ease; }
   @keyframes fade { from { opacity:0; transform:translateY(6px); } }
+  .langbar { display:flex; justify-content:center; align-items:center; gap:6px; margin:2px 0 10px; }
+  .langbar button { width:auto; min-width:96px; margin:0; padding:7px 14px; font-size:14px; font-weight:700; }
+  .langbar button.active { outline:2px solid var(--gold); background:rgba(245,197,66,.16); color:var(--gold); }
+  @media (max-width:380px) {
+    h1 { font-size:32px; }
+    html[lang="en"] h1 { font-size:28px; }
+    .code { font-size:40px; letter-spacing:8px; }
+    button { font-size:16px; padding:12px; }
+    .face .rname { font-size:30px; }
+    html[lang="en"] .face .rname { font-size:28px; }
+  }
 </style>
 </head>
 <body>
@@ -116,12 +142,421 @@
 const $app = document.getElementById('app');
 const ART = {"king":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gk\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe9a3\"/><stop offset=\".55\" stop-color=\"#f5c542\"/><stop offset=\"1\" stop-color=\"#b8860b\"/></linearGradient></defs>\n<path d=\"M18 84 L14 38 L38 58 L60 24 L82 58 L106 38 L102 84 Z\" fill=\"url(#gk)\" stroke=\"#7a5a00\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n<rect x=\"16\" y=\"84\" width=\"88\" height=\"14\" rx=\"4\" fill=\"url(#gk)\" stroke=\"#7a5a00\" stroke-width=\"3\"/>\n<circle cx=\"14\" cy=\"36\" r=\"6\" fill=\"#fff3c4\" stroke=\"#7a5a00\" stroke-width=\"2.5\"/><circle cx=\"60\" cy=\"21\" r=\"7\" fill=\"#fff3c4\" stroke=\"#7a5a00\" stroke-width=\"2.5\"/><circle cx=\"106\" cy=\"36\" r=\"6\" fill=\"#fff3c4\" stroke=\"#7a5a00\" stroke-width=\"2.5\"/>\n<circle cx=\"60\" cy=\"70\" r=\"7\" fill=\"#e0314f\" stroke=\"#7a1022\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"74\" r=\"5\" fill=\"#3aa0ff\" stroke=\"#0d4f8a\" stroke-width=\"2\"/><circle cx=\"84\" cy=\"74\" r=\"5\" fill=\"#3aa0ff\" stroke=\"#0d4f8a\" stroke-width=\"2\"/>\n<circle cx=\"34\" cy=\"91\" r=\"3\" fill=\"#7a5a00\"/><circle cx=\"60\" cy=\"91\" r=\"3\" fill=\"#7a5a00\"/><circle cx=\"86\" cy=\"91\" r=\"3\" fill=\"#7a5a00\"/></svg>","queen":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gq\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f1c6ff\"/><stop offset=\".5\" stop-color=\"#b65cf0\"/><stop offset=\"1\" stop-color=\"#5b1f86\"/></linearGradient></defs>\n<path d=\"M60 26 C76 34 92 34 100 32 C100 70 86 92 60 106 C34 92 20 70 20 32 C28 34 44 34 60 26 Z\" fill=\"url(#gq)\" stroke=\"#3b0f5c\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n<path d=\"M60 40 C70 45 80 46 86 45 C85 70 76 84 60 94 C44 84 35 70 34 45 C40 46 50 45 60 40 Z\" fill=\"none\" stroke=\"#fbe7ff\" stroke-width=\"2\" opacity=\".7\"/>\n<path d=\"M44 26 L40 10 L52 18 L60 6 L68 18 L80 10 L76 26 Z\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<path d=\"M60 52 L64 62 L75 63 L66 70 L69 81 L60 75 L51 81 L54 70 L45 63 L56 62 Z\" fill=\"#fff\" opacity=\".92\"/></svg>","joker":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gj\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7a8a\"/><stop offset=\"1\" stop-color=\"#9e1027\"/></linearGradient></defs>\n<path d=\"M30 50 C22 30 10 26 4 30 C16 34 20 44 24 56 Z\" fill=\"url(#gj)\" stroke=\"#3a0610\" stroke-width=\"2.5\"/>\n<path d=\"M90 50 C98 30 110 26 116 30 C104 34 100 44 96 56 Z\" fill=\"#1c1426\" stroke=\"#3a0610\" stroke-width=\"2.5\"/>\n<path d=\"M40 48 C44 22 54 10 60 6 C66 10 76 22 80 48 Z\" fill=\"#1c1426\" stroke=\"#3a0610\" stroke-width=\"2.5\"/>\n<path d=\"M40 48 C44 22 54 10 60 6 L60 48 Z\" fill=\"url(#gj)\"/>\n<circle cx=\"4\" cy=\"30\" r=\"5\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/><circle cx=\"116\" cy=\"30\" r=\"5\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/><circle cx=\"60\" cy=\"6\" r=\"5\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/>\n<path d=\"M26 54 C26 48 94 48 94 54 C96 86 80 108 60 110 C40 108 24 86 26 54 Z\" fill=\"#f6efe6\" stroke=\"#3a0610\" stroke-width=\"3\"/>\n<path d=\"M38 70 C42 62 52 62 54 70 C50 74 42 74 38 70 Z\" fill=\"#1c1426\"/><path d=\"M66 70 C68 62 78 62 82 70 C78 74 70 74 66 70 Z\" fill=\"#1c1426\"/>\n<path d=\"M36 64 L52 60 M84 64 L68 60\" stroke=\"#1c1426\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<path d=\"M40 86 C50 100 70 100 80 86 C70 92 50 92 40 86 Z\" fill=\"#c4122f\" stroke=\"#3a0610\" stroke-width=\"2\"/>\n<path d=\"M44 78 L40 84 M76 78 L80 84\" stroke=\"#c4122f\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>","citizen":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8ff0c8\"/><stop offset=\"1\" stop-color=\"#16805c\"/></linearGradient></defs>\n<path d=\"M20 106 C20 80 38 70 60 70 C82 70 100 80 100 106 Z\" fill=\"url(#gc)\" stroke=\"#0a3d2c\" stroke-width=\"3\"/>\n<path d=\"M44 72 L60 92 L76 72\" fill=\"none\" stroke=\"#0a3d2c\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n<circle cx=\"60\" cy=\"44\" r=\"22\" fill=\"#f2d3b1\" stroke=\"#0a3d2c\" stroke-width=\"3\"/>\n<path d=\"M36 40 C36 20 84 20 84 40 C84 30 72 26 60 26 C48 26 36 30 36 40 Z\" fill=\"#f6f6f6\" stroke=\"#0a3d2c\" stroke-width=\"2.5\"/>\n<path d=\"M34 40 C40 34 80 34 86 40\" fill=\"none\" stroke=\"#16805c\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<circle cx=\"52\" cy=\"47\" r=\"2.8\" fill=\"#0a3d2c\"/><circle cx=\"68\" cy=\"47\" r=\"2.8\" fill=\"#0a3d2c\"/><path d=\"M52 56 C56 60 64 60 68 56\" fill=\"none\" stroke=\"#0a3d2c\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>","judge":"<svg viewBox=\"0 0 120 120\"><defs><linearGradient id=\"gjd\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#cfe0ff\"/><stop offset=\"1\" stop-color=\"#4c6fd8\"/></linearGradient></defs>\n<rect x=\"57\" y=\"18\" width=\"6\" height=\"78\" rx=\"3\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2\"/>\n<path d=\"M22 34 L98 34\" stroke=\"#cfe0ff\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#f5c542\" stroke=\"#7a5a00\" stroke-width=\"2\"/>\n<path d=\"M28 36 L14 70 M28 36 L42 70 M92 36 L78 70 M92 36 L106 70\" stroke=\"#cfe0ff\" stroke-width=\"2\"/>\n<path d=\"M10 70 C12 84 44 84 46 70 Z\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2.5\"/><path d=\"M74 70 C76 84 108 84 110 70 Z\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2.5\"/>\n<path d=\"M36 104 C36 94 84 94 84 104 Z\" fill=\"url(#gjd)\" stroke=\"#1d2f6b\" stroke-width=\"2.5\"/></svg>","back":"<svg viewBox=\"0 0 120 120\"><g fill=\"none\" stroke=\"#f5c542\" stroke-width=\"2.5\" opacity=\".9\">\n<rect x=\"30\" y=\"30\" width=\"60\" height=\"60\" transform=\"rotate(45 60 60)\"/><rect x=\"30\" y=\"30\" width=\"60\" height=\"60\"/>\n<circle cx=\"60\" cy=\"60\" r=\"14\"/><circle cx=\"60\" cy=\"60\" r=\"44\" opacity=\".5\"/></g>\n<text x=\"60\" y=\"69\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"800\" fill=\"#f5c542\" font-family=\"Cairo, sans-serif\">؟</text></svg>"};
 const svg = (k, cls) => { const d = document.createElement('span'); d.innerHTML = ART[k]; const el = d.firstChild; if (cls) el.setAttribute('class', cls); return el; };
-const ROLE = {
-  king:   { ar: 'الملك',  emoji: '👑', goal: 'خلّك مخفي! الجوكرية يدورون عليك. الملكة تعرفك وتحاول تحميك.' },
-  queen:  { ar: 'الملكة', emoji: '🛡️', goal: 'أنتِ تعرفين الملك. كل ليلة اختاري شخص تحمينه من الجوكرية، بس ما تقدرين تحمين نفس الشخص ليلتين ورا بعض.' },
-  joker:  { ar: 'جوكر',   emoji: '🃏', goal: 'أنت وباقي الجوكرية تعرفون بعض. كل ليلة اختاروا شخص تقتلونه. هدفكم توصلون للملك وتقتلونه.' },
-  citizen:{ ar: 'مواطن',  emoji: '🙂', goal: 'ساعد الجماعة تكشف الجوكرية وتطلّعهم بالتصويت قبل ما يوصلون للملك.' },
+
+const LANG_KEY = 'kj_lang';
+let lang = 'ar';
+try { if (localStorage.getItem(LANG_KEY) === 'en') lang = 'en'; } catch (e) {}
+
+const I18N = {
+  ar: {
+    title: 'مين الجوكر؟',
+    subtitle: 'لعبة جماعية: الجوكرية يدورون على الملك، والملكة تحميه',
+    haveCode: 'عندك رمز لعبة؟',
+    codePlaceholder: 'رمز اللعبة (4 أرقام)',
+    joinGame: 'ادخل اللعبة',
+    codeFourDigits: 'الرمز 4 أرقام',
+    orStart: 'أو ابدأ لعبة جديدة',
+    hostHint: 'اللي يبدأ اللعبة يكون الحَكَم: يشوف بطاقات الكل ويدير الجولات، وما ياخذ بطاقة.',
+    hostNamePlaceholder: 'اسمك (الحَكَم)',
+    startNew: 'ابدأ لعبة جديدة',
+    genericError: 'صار خطأ، جرّب مرة ثانية',
+    howToPlay: 'طريقة اللعب',
+    rule1: 'الحَكَم يبدأ اللعبة، والباقي يدخلون بالرمز أو الرابط أو يمسحون الباركود ويكتبون أسماءهم.',
+    rule2: 'كل لاعب ياخذ بطاقة سرية: ملك واحد، ملكة واحدة، جوكر أو أكثر، والباقي مواطنين.',
+    rule3: 'في النهار تتناقشون، وبعدها تصوّتون على متهم. المتهم عنده وقت يدافع فيه عن نفسه (دقيقة، والحَكَم يقدر يغيّره).',
+    rule4: 'بعد الدفاع تصوّتون مرة ثانية: إذا أكثر من نص اللاعبين قالوا «يطلع»، يطلع من اللعبة وتنكشف بطاقته.',
+    rule5: 'في الليل الجوكرية يختارون شخص يقتلونه، والملكة تختار شخص تحميه.',
+    rule6: 'الجوكرية يفوزون إذا قتلوا الملك (أو صار عددهم مثل الباقين). الباقين يفوزون إذا طلّعوا كل الجوكرية.',
+    enterName: 'اكتب اسمك',
+    checkingGame: 'جاري التحقق من اللعبة…',
+    join: 'ادخل',
+    back: 'رجوع',
+    roomInfo: 'لعبة {judge} — فيها {count} لاعب',
+    connecting: 'جاري الاتصال…',
+    gameGone: 'انتهت هذه اللعبة أو تم حذفك منها',
+    gamePhase: 'لعبة {code} · {phase}',
+    gameDay: ' · اليوم {day}',
+    youSuffix: ' (أنت)',
+    ready: '✅ جاهز',
+    waitingReady: '⏳',
+    kickConfirm: 'تحذف {name}؟',
+    kick: 'حذف',
+    playersCount: 'اللاعبين ({n})',
+    nobodyJoined: 'ما أحد دخل بعد',
+    readyCount: 'جاهزين: {ready} من {total}',
+    jokerCount: 'عدد الجوكرية',
+    manual: 'يدوي',
+    auto: 'تلقائي',
+    resetAuto: 'رجّعه تلقائي',
+    defenseTime: 'وقت الدفاع للمتهم',
+    notAllReady: 'مو الكل ضغط جاهز. تبدأ؟',
+    dealAndStart: 'وزّع البطاقات وابدأ',
+    needPlayers: 'تحتاج {n} لاعبين على الأقل',
+    waitJudge: 'أهلاً {name}! انتظر الحَكَم ({judge}) يبدأ اللعبة.',
+    cancelReady: 'إلغاء الجاهزية',
+    iAmReady: 'أنا جاهز ✅',
+    youAreJudge: 'أنت الحَكَم',
+    judgeHint: 'تشوف بطاقات الكل وتدير الجولات. لا تكشف شي!',
+    youAreOut: '💀 أنت خارج اللعبة. تقدر تتابع، بس لا تتكلم ولا تساعد أحد.',
+    judgeCards: '⚖️ بطاقات الكل (لك وحدك)',
+    allCards: 'بطاقات الكل',
+    playersLeft: 'اللاعبين ({n} باقين)',
+    gameLog: 'ما صار في اللعبة',
+    endGameConfirm: 'تنهي اللعبة الحين؟',
+    endGame: 'إنهاء اللعبة',
+    inviteFriends: 'ادعُ الشباب',
+    gameCode: 'رمز اللعبة',
+    qrAlt: 'باركود اللعبة',
+    whatsapp: 'واتساب',
+    shareTitle: 'مين الجوكر؟',
+    copied: 'تم النسخ ✓',
+    copyLink: 'انسخ الرابط:',
+    shareLink: 'شارك الرابط',
+    inviteMsg: 'تعال العب معنا «مين الجوكر؟» 🃏\nادخل من هنا: {link}\nأو اكتب الرمز: {code}',
+    tapToSee: 'اضغط لتشوف بطاقتك',
+    hidePhone: 'خبّي الجوال عن اللي جنبك',
+    tapToHide: 'اضغط لإخفاء البطاقة',
+    matesJoker: 'معك: ',
+    matesQueen: 'الملك: ',
+    matesKing: 'الملكة: ',
+    cardMark: '؟',
+    role_king: 'الملك',
+    role_queen: 'الملكة',
+    role_joker: 'جوكر',
+    role_citizen: 'مواطن',
+    goal_king: 'خلّك مخفي! الجوكرية يدورون عليك. الملكة تعرفك وتحاول تحميك.',
+    goal_queen: 'أنتِ تعرفين الملك. كل ليلة اختاري شخص تحمينه من الجوكرية، بس ما تقدرين تحمين نفس الشخص ليلتين ورا بعض.',
+    goal_joker: 'أنت وباقي الجوكرية تعرفون بعض. كل ليلة اختاروا شخص تقتلونه. هدفكم توصلون للملك وتقتلونه.',
+    goal_citizen: 'ساعد الجماعة تكشف الجوكرية وتطلّعهم بالتصويت قبل ما يوصلون للملك.',
+    phase_lobby: 'غرفة الانتظار',
+    phase_day: 'النهار',
+    phase_nominate: 'التصويت على متهم',
+    phase_tie: 'تعادل',
+    phase_defense: 'وقت الدفاع',
+    phase_verdict: 'التصويت الأخير',
+    phase_day_result: 'نتيجة التصويت',
+    phase_night: 'الليل',
+    phase_dawn: 'الصباح',
+    phase_ended: 'انتهت اللعبة',
+    dayTitle: '☀️ النهار {day}',
+    dayTalk: 'تناقشوا: مين تشكّون إنه جوكر؟',
+    openNominate: 'افتح التصويت على متهم',
+    skipToNight: 'روحوا لليل بدون تصويت',
+    waitOpenVote: 'الحَكَم بيفتح التصويت لما تخلصون نقاش.',
+    whoAccused: '🗳️ مين المتهم؟',
+    votedOf: 'صوّت {voted} من {total}',
+    pickSuspect: 'اختر الشخص اللي تشك فيه (تقدر تغيّر رأيك):',
+    closeVote: 'اقفل التصويت',
+    cancelVote: 'إلغاء التصويت',
+    tieTitle: '⚖️ تعادل',
+    tieBetween: 'تعادل بين: {names}',
+    judgePicksDefender: 'أنت تختار مين يدافع:',
+    waitJudgePick: 'الحَكَم بيختار مين يدافع.',
+    yourDefense: '🎤 دورك! دافع عن نفسك',
+    theirDefense: '🎤 {name} يدافع عن نفسه',
+    endDefense: 'خلّص الدفاع وابدأ التصويت',
+    autoVoteAfterTime: 'لما يخلص الوقت يبدأ التصويت تلقائياً',
+    verdictTitle: '⚖️ {name}: يطلع ولا يبقى؟',
+    verdictHint: 'صوّت {voted} من {total}. يطلع إذا أكثر من النص قالوا «يطلع».',
+    voteOut: 'يطلع ❌',
+    voteStay: 'يبقى ✅',
+    waitOthersVote: 'انتظر تصويت الباقين…',
+    outWord: 'يطلع',
+    stayWord: 'يبقى',
+    noVoteCountsStay: 'اللي ما صوّت يُحسب «يبقى».',
+    closeVoteNow: 'اقفل التصويت الحين',
+    voteResult: 'نتيجة التصويت',
+    playerOut: '{name} طلع من اللعبة ({out} من {total} قالوا يطلع). كان: ',
+    playerStayed: '{name} بقي في اللعبة ({out} فقط من {total} قالوا يطلع).',
+    startNight: '🌙 ابدأ الليل',
+    waitNight: 'الحَكَم بيبدأ الليل.',
+    dawnTitle: '🌅 طلع الصبح',
+    nightKilled: 'الجوكرية قتلوا {name} في الليل. كان: ',
+    nightSafe: 'مرّت الليلة بسلام، ما أحد مات.',
+    startDay: '☀️ ابدأ النهار',
+    jokersWin: 'فاز الجوكرية!',
+    townWin: 'فاز الملك وجماعته!',
+    gameEnded: 'انتهت اللعبة',
+    playAgain: 'العبوا مرة ثانية (نفس اللاعبين)',
+    judgeCanRestart: 'الحَكَم يقدر يبدأ جولة جديدة.',
+    nightTitle: '🌙 الليل',
+    nightCover: 'الكل يسوي نفسه يختار شي على جواله حتى ما ينكشف أحد.',
+    jokerChoices: 'اختيارات الجوكرية:',
+    noNightPicks: 'ما اختاروا بعد',
+    queenProtects: 'الملكة تحمي: ',
+    queenNoPick: 'ما اختارت بعد',
+    queenOut: 'الملكة خارج اللعبة',
+    endNight: 'خلّص الليل واكشف النتيجة',
+    outWaitDawn: 'أنت خارج اللعبة، انتظر الصبح.',
+    jokerPickKill: '🃏 اختر مين تقتلون الليلة:',
+    fellowJokerPicks: 'اختيارات الجوكرية معك: {picks}',
+    jokerTieRule: 'إذا اختلفتوا، يُختار اللي عليه أكثر أصوات (وإذا تعادلوا، بالقرعة).',
+    queenPickProtect: '🛡️ اختاري مين تحمين الليلة:',
+    queenRepeat: 'ما تقدرين تحمين {name} الليلة لأنك حميتيه أمس.',
+    decoyPick: 'اختر شخص تشك فيه (هذا الاختيار للتمويه فقط، ما له تأثير):',
+    judgeDefault: 'الحَكَم',
+    listSep: '، ',
+    langAr: 'العربية',
+    langEn: 'English',
+    unavailable: 'غير متاح',
+    need_name: 'اكتب اسمك',
+    judge_only: 'فقط الحَكَم',
+    min_players: 'لازم {n} لاعبين على الأقل',
+    self_vote: 'ما تقدر تصوّت على نفسك',
+    bad_choice: 'اختيار غير صحيح',
+    no_votes: 'ما أحد صوّت بعد',
+    queen_protect_repeat: 'ما تقدرين تحمين نفس الشخص ليلتين ورا بعض',
+    unknown_request: 'طلب غير معروف',
+    no_room: 'ما في لعبة بهذا الرمز',
+    game_started: 'اللعبة بدأت، انتظر الجولة الجاية',
+    room_full: 'اللعبة ممتلئة',
+    name_taken: 'هذا الاسم مستخدم، اختر اسم ثاني',
+    session_ended: 'انتهت الجلسة',
+    server_error: 'خطأ في الخادم',
+    generic_error: 'صار خطأ، جرّب مرة ثانية',
+    gone: 'انتهت هذه اللعبة أو تم حذفك منها',
+    why_king_killed: 'قُتل الملك',
+    why_all_jokers_out: 'خرج كل الجوكرية',
+    why_jokers_majority: 'صار عدد الجوكرية مثل عدد الباقين أو أكثر',
+    why_judge_ended: 'أنهى الحَكَم اللعبة',
+    log_jokers_won: 'فاز الجوكرية: {whyText}',
+    log_town_won: 'فاز الملك وجماعته: {whyText}',
+    log_accused_defense: '{name} متهم، ومعه {sec} ثانية يدافع عن نفسه',
+    log_voted_out: '{name} طلع من اللعبة بالتصويت ({outVotes} من {total}) وكان {roleName}',
+    log_voted_stay: '{name} بقي في اللعبة ({outVotes} فقط صوّتوا لإخراجه من {total})',
+    log_night_kill: 'في الليل قتل الجوكرية {name} وكان {roleName}',
+    log_night_safe: 'مرّت الليلة ولم يُقتل أحد',
+    log_game_started: 'بدأت اللعبة: {n} لاعبين، منهم {jokers} جوكر',
+  },
+  en: {
+    title: "Who's the Joker?",
+    subtitle: 'A party game: the Jokers are hunting the King, and the Queen is trying to protect him',
+    haveCode: 'Have a game code?',
+    codePlaceholder: 'Game code (4 digits)',
+    joinGame: 'Join game',
+    codeFourDigits: 'The code must be 4 digits',
+    orStart: 'Or start a new game',
+    hostHint: "Whoever starts the game is the Judge: they see everyone's cards and run each round, and they don't get a card.",
+    hostNamePlaceholder: 'Your name (Judge)',
+    startNew: 'Start a new game',
+    genericError: 'Something went wrong. Try again.',
+    howToPlay: 'How to play',
+    rule1: 'The Judge starts the game. Everyone else joins with the code, the link, or by scanning the QR code, then types their name.',
+    rule2: 'Each player gets a secret card: one King, one Queen, one or more Jokers, and the rest are Citizens.',
+    rule3: 'During the day you talk it over, then vote for a suspect. The accused gets time to defend themselves (one minute by default; the Judge can change it).',
+    rule4: 'After the defense, you vote again. If more than half the players say "out," that player is eliminated and their card is revealed.',
+    rule5: 'At night the Jokers choose someone to kill, and the Queen chooses someone to protect.',
+    rule6: 'The Jokers win if they kill the King (or if they equal the number of everyone else). Everyone else wins if they vote out every Joker.',
+    enterName: 'Enter your name',
+    checkingGame: 'Checking the game…',
+    join: 'Join',
+    back: 'Back',
+    roomInfo: "{judge}'s game — {count} players",
+    connecting: 'Connecting…',
+    gameGone: 'This game has ended, or you were removed from it',
+    gamePhase: 'Game {code} · {phase}',
+    gameDay: ' · Day {day}',
+    youSuffix: ' (you)',
+    ready: '✅ Ready',
+    waitingReady: '⏳',
+    kickConfirm: 'Remove {name}?',
+    kick: 'Remove',
+    playersCount: 'Players ({n})',
+    nobodyJoined: 'Nobody has joined yet',
+    readyCount: 'Ready: {ready} of {total}',
+    jokerCount: 'Number of Jokers',
+    manual: 'Manual',
+    auto: 'Auto',
+    resetAuto: 'Reset to auto',
+    defenseTime: 'Defense time for the accused',
+    notAllReady: 'Not everyone has tapped Ready. Start anyway?',
+    dealAndStart: 'Deal the cards and start',
+    needPlayers: 'Need at least {n} players',
+    waitJudge: 'Hi {name}! Wait for the Judge ({judge}) to start the game.',
+    cancelReady: 'Not ready',
+    iAmReady: "I'm ready ✅",
+    youAreJudge: "You're the Judge",
+    judgeHint: "You can see everyone's cards and run the rounds. Don't give anything away!",
+    youAreOut: "💀 You're out of the game. You can watch, but don't talk or help anyone.",
+    judgeCards: "⚖️ Everyone's cards (only you)",
+    allCards: "Everyone's cards",
+    playersLeft: 'Players ({n} still in)',
+    gameLog: 'What happened in the game',
+    endGameConfirm: 'End the game now?',
+    endGame: 'End game',
+    inviteFriends: 'Invite friends',
+    gameCode: 'Game code',
+    qrAlt: 'Game QR code',
+    whatsapp: 'WhatsApp',
+    shareTitle: "Who's the Joker?",
+    copied: 'Copied ✓',
+    copyLink: 'Copy the link:',
+    shareLink: 'Share link',
+    inviteMsg: 'Come play "Who\'s the Joker?" with us 🃏\nJoin here: {link}\nOr enter the code: {code}',
+    tapToSee: 'Tap to see your card',
+    hidePhone: 'Hide your phone from the people next to you',
+    tapToHide: 'Tap to hide the card',
+    matesJoker: 'With you: ',
+    matesQueen: 'King: ',
+    matesKing: 'Queen: ',
+    cardMark: '?',
+    role_king: 'King',
+    role_queen: 'Queen',
+    role_joker: 'Joker',
+    role_citizen: 'Citizen',
+    goal_king: 'Stay hidden! The Jokers are looking for you. The Queen knows who you are and will try to protect you.',
+    goal_queen: "You know who the King is. Each night, choose someone to protect from the Jokers, but you can't protect the same person two nights in a row.",
+    goal_joker: 'You and the other Jokers know each other. Each night, choose someone to kill. Your goal is to reach the King and take him out.',
+    goal_citizen: 'Help the group find the Jokers and vote them out before they get to the King.',
+    phase_lobby: 'Waiting room',
+    phase_day: 'Day',
+    phase_nominate: 'Accuse vote',
+    phase_tie: 'Tie',
+    phase_defense: 'Defense',
+    phase_verdict: 'Final vote',
+    phase_day_result: 'Vote result',
+    phase_night: 'Night',
+    phase_dawn: 'Morning',
+    phase_ended: 'Game over',
+    dayTitle: '☀️ Day {day}',
+    dayTalk: 'Talk it over: who do you think is a Joker?',
+    openNominate: 'Open the accuse vote',
+    skipToNight: 'Skip the vote and go to night',
+    waitOpenVote: "The Judge will open voting when you're done talking.",
+    whoAccused: "🗳️ Who's the suspect?",
+    votedOf: '{voted} of {total} have voted',
+    pickSuspect: 'Pick the person you suspect (you can change your mind):',
+    closeVote: 'Close voting',
+    cancelVote: 'Cancel vote',
+    tieTitle: '⚖️ Tie',
+    tieBetween: "It's a tie between: {names}",
+    judgePicksDefender: 'You choose who has to defend:',
+    waitJudgePick: 'The Judge will choose who defends.',
+    yourDefense: '🎤 Your turn! Defend yourself',
+    theirDefense: '🎤 {name} is defending',
+    endDefense: 'End defense and start the vote',
+    autoVoteAfterTime: 'When time runs out, voting starts automatically',
+    verdictTitle: '⚖️ {name}: out or stay?',
+    verdictHint: '{voted} of {total} have voted. They\'re out if more than half say "out."',
+    voteOut: 'Out ❌',
+    voteStay: 'Stay ✅',
+    waitOthersVote: 'Waiting for the others to vote…',
+    outWord: 'Out',
+    stayWord: 'Stay',
+    noVoteCountsStay: 'Anyone who doesn\'t vote counts as "stay."',
+    closeVoteNow: 'Close voting now',
+    voteResult: 'Vote result',
+    playerOut: '{name} is out of the game ({out} of {total} voted out). They were: ',
+    playerStayed: '{name} stays in the game (only {out} of {total} voted out).',
+    startNight: '🌙 Start the night',
+    waitNight: 'The Judge will start the night.',
+    dawnTitle: '🌅 Morning',
+    nightKilled: 'The Jokers killed {name} in the night. They were: ',
+    nightSafe: 'The night passed quietly. Nobody died.',
+    startDay: '☀️ Start the day',
+    jokersWin: 'The Jokers win!',
+    townWin: 'The King and the town win!',
+    gameEnded: 'Game over',
+    playAgain: 'Play again (same players)',
+    judgeCanRestart: 'The Judge can start a new round.',
+    nightTitle: '🌙 Night',
+    nightCover: 'Everyone pretends to choose something on their phone so nobody gets found out.',
+    jokerChoices: 'Joker choices:',
+    noNightPicks: "They haven't chosen yet",
+    queenProtects: 'Queen protects: ',
+    queenNoPick: "Hasn't chosen yet",
+    queenOut: 'The Queen is out of the game',
+    endNight: 'End the night and reveal the result',
+    outWaitDawn: "You're out of the game. Wait for morning.",
+    jokerPickKill: '🃏 Choose who to kill tonight:',
+    fellowJokerPicks: 'Your fellow Jokers chose: {picks}',
+    jokerTieRule: 'If you disagree, the player with the most votes is chosen (ties are broken at random).',
+    queenPickProtect: '🛡️ Choose who to protect tonight:',
+    queenRepeat: "You can't protect {name} tonight because you protected them last night.",
+    decoyPick: 'Pick someone you suspect (this choice is only a decoy and has no effect):',
+    judgeDefault: 'Judge',
+    listSep: ', ',
+    langAr: 'العربية',
+    langEn: 'English',
+    unavailable: 'Not available',
+    need_name: 'Enter your name',
+    judge_only: 'Judge only',
+    min_players: 'Need at least {n} players',
+    self_vote: "You can't vote for yourself",
+    bad_choice: 'Invalid choice',
+    no_votes: 'Nobody has voted yet',
+    queen_protect_repeat: "You can't protect the same person two nights in a row",
+    unknown_request: 'Unknown request',
+    no_room: 'No game found with this code',
+    game_started: 'The game has already started. Wait for the next round',
+    room_full: 'The game is full',
+    name_taken: 'That name is taken. Pick another one',
+    session_ended: 'Session ended',
+    server_error: 'Server error',
+    generic_error: 'Something went wrong. Try again.',
+    gone: 'This game has ended, or you were removed from it',
+    why_king_killed: 'The King was killed',
+    why_all_jokers_out: 'Every Joker is out',
+    why_jokers_majority: 'The Jokers now equal or outnumber everyone else',
+    why_judge_ended: 'The Judge ended the game',
+    log_jokers_won: 'The Jokers win: {whyText}',
+    log_town_won: 'The King and the town win: {whyText}',
+    log_accused_defense: '{name} is accused and has {sec} seconds to defend themselves',
+    log_voted_out: '{name} was voted out ({outVotes} of {total}) and was the {roleName}',
+    log_voted_stay: '{name} stayed in the game (only {outVotes} of {total} voted to remove them)',
+    log_night_kill: 'At night the Jokers killed {name}, who was the {roleName}',
+    log_night_safe: 'The night passed and nobody was killed',
+    log_game_started: 'Game started: {n} players, including {jokers} Jokers',
+  },
 };
+
+function t(key, vars) {
+  const table = I18N[lang] || I18N.ar;
+  let s = table[key] ?? I18N.ar[key] ?? key;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split('{' + k + '}').join(String(v ?? ''));
+  return s;
+}
+function applyLang(next, rerender) {
+  lang = next === 'en' ? 'en' : 'ar';
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('title');
+  if (rerender) refreshUI();
+}
+function langBar() {
+  return h('div', { class: 'langbar', role: 'group', 'aria-label': 'Language' },
+    h('button', { class: 'ghost small' + (lang === 'ar' ? ' active' : ''), type: 'button', onclick: () => applyLang('ar', true) }, t('langAr')),
+    h('button', { class: 'ghost small' + (lang === 'en' ? ' active' : ''), type: 'button', onclick: () => applyLang('en', true) }, t('langEn')),
+  );
+}
+function paint(...nodes) {
+  $app.replaceChildren(langBar(), ...nodes.flat().filter((n) => n != null && n !== false));
+}
+function judgeLabel(name) { return name || t('judgeDefault'); }
+function listJoin(items) { return items.join(t('listSep')); }
+function errText(payload) {
+  if (!payload) return t('genericError');
+  if (typeof payload === 'string') return t(payload) !== payload ? t(payload) : payload;
+  const key = payload.error || payload.code;
+  if (!key) return t('genericError');
+  const translated = t(key, payload);
+  return translated === key ? t('genericError') : translated;
+}
+function formatLog(entry) {
+  if (!entry) return '';
+  if (typeof entry === 'string') return entry;
+  const p = { ...(entry.params || {}) };
+  if (p.role) p.roleName = t('role_' + p.role);
+  if (p.why) p.whyText = t('why_' + p.why);
+  return t('log_' + entry.key, p);
+}
+function whyText(w) {
+  if (!w) return '';
+  if (w.why && t('why_' + w.why) !== 'why_' + w.why) return t('why_' + w.why);
+  return w.why || '';
+}
+
 const toEn = (s) => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 
 // ---------- أداة بناء العناصر (نص فقط، بدون HTML من المستخدمين) ----------
@@ -140,17 +575,31 @@ function h(tag, attrs, ...kids) {
   }
   return el;
 }
-const roleTag = (r) => r ? h('span', { class: 'tag ' + r }, svg(r), ROLE[r].ar) : null;
+const roleTag = (r) => r ? h('span', { class: 'tag ' + r }, svg(r), t('role_' + r)) : null;
 
 async function api(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'صار خطأ، جرّب مرة ثانية');
+  if (!r.ok) throw new Error(errText(j));
   return j;
 }
 const tokenKey = (c) => 'kj_' + c;
 const go = (p) => { history.pushState({}, '', p); route(); };
 window.addEventListener('popstate', () => route());
+
+let lastHomeMsg = '';
+function refreshUI() {
+  const p = location.pathname;
+  let m;
+  if ((m = p.match(/^\/g\/(\d{4})/))) {
+    const tok = localStorage.getItem(tokenKey(m[1]));
+    if (view && tok) return render(m[1], tok);
+    if (tok) return paint(h('p', { class: 'sub' }, t('connecting')));
+    return joinPage(m[1]);
+  }
+  if ((m = p.match(/^\/j\/(\d{4})/))) return joinPage(m[1]);
+  homePage(lastHomeMsg);
+}
 
 // ---------- الصفحات ----------
 function route() {
@@ -163,24 +612,25 @@ function route() {
 }
 
 function homePage(msg) {
+  lastHomeMsg = msg || '';
   const err = h('div', { class: 'err' }, msg || '');
-  const hostName = h('input', { placeholder: 'اسمك (الحَكَم)', maxlength: 20 });
-  const code = h('input', { placeholder: 'رمز اللعبة (4 أرقام)', inputmode: 'numeric', maxlength: 4 });
-  $app.replaceChildren(
-    svg('joker', 'logo'), h('h1', {}, 'مين الجوكر؟'),
-    h('p', { class: 'sub' }, 'لعبة جماعية: الجوكرية يدورون على الملك، والملكة تحميه'),
+  const hostName = h('input', { placeholder: t('hostNamePlaceholder'), maxlength: 20 });
+  const code = h('input', { placeholder: t('codePlaceholder'), inputmode: 'numeric', maxlength: 4 });
+  paint(
+    svg('joker', 'logo'), h('h1', {}, t('title')),
+    h('p', { class: 'sub' }, t('subtitle')),
     h('div', { class: 'box' },
-      h('h2', {}, 'عندك رمز لعبة؟'),
+      h('h2', {}, t('haveCode')),
       code,
       h('button', { onclick: () => {
         const c = toEn(code.value).replace(/\D/g, '');
-        if (c.length !== 4) { err.textContent = 'الرمز 4 أرقام'; return; }
+        if (c.length !== 4) { err.textContent = t('codeFourDigits'); return; }
         go('/j/' + c);
-      } }, 'ادخل اللعبة'),
+      } }, t('joinGame')),
     ),
     h('div', { class: 'box' },
-      h('h2', {}, 'أو ابدأ لعبة جديدة'),
-      h('p', { class: 'muted' }, 'اللي يبدأ اللعبة يكون الحَكَم: يشوف بطاقات الكل ويدير الجولات، وما ياخذ بطاقة.'),
+      h('h2', {}, t('orStart')),
+      h('p', { class: 'muted' }, t('hostHint')),
       hostName,
       h('button', { class: 'gold', onclick: async (e) => {
         e.target.disabled = true;
@@ -189,7 +639,7 @@ function homePage(msg) {
           localStorage.setItem(tokenKey(r.code), r.token);
           go('/g/' + r.code);
         } catch (x) { err.textContent = x.message; e.target.disabled = false; }
-      } }, 'ابدأ لعبة جديدة'),
+      } }, t('startNew')),
     ),
     err,
     rulesBox(),
@@ -198,14 +648,14 @@ function homePage(msg) {
 
 function rulesBox() {
   return h('details', { class: 'box' },
-    h('summary', {}, 'طريقة اللعب'),
+    h('summary', {}, t('howToPlay')),
     h('ol', { class: 'log' },
-      h('li', {}, 'الحَكَم يبدأ اللعبة، والباقي يدخلون بالرمز أو الرابط أو يمسحون الباركود ويكتبون أسماءهم.'),
-      h('li', {}, 'كل لاعب ياخذ بطاقة سرية: ملك واحد، ملكة واحدة، جوكر أو أكثر، والباقي مواطنين.'),
-      h('li', {}, 'في النهار تتناقشون، وبعدها تصوّتون على متهم. المتهم عنده وقت يدافع فيه عن نفسه (دقيقة، والحَكَم يقدر يغيّره).'),
-      h('li', {}, 'بعد الدفاع تصوّتون مرة ثانية: إذا أكثر من نص اللاعبين قالوا «يطلع»، يطلع من اللعبة وتنكشف بطاقته.'),
-      h('li', {}, 'في الليل الجوكرية يختارون شخص يقتلونه، والملكة تختار شخص تحميه.'),
-      h('li', {}, 'الجوكرية يفوزون إذا قتلوا الملك (أو صار عددهم مثل الباقين). الباقين يفوزون إذا طلّعوا كل الجوكرية.'),
+      h('li', {}, t('rule1')),
+      h('li', {}, t('rule2')),
+      h('li', {}, t('rule3')),
+      h('li', {}, t('rule4')),
+      h('li', {}, t('rule5')),
+      h('li', {}, t('rule6')),
     ),
   );
 }
@@ -213,8 +663,8 @@ function rulesBox() {
 async function joinPage(code) {
   if (localStorage.getItem(tokenKey(code))) return go('/g/' + code);
   const err = h('div', { class: 'err' });
-  const name = h('input', { placeholder: 'اكتب اسمك', maxlength: 20 });
-  const info = h('p', { class: 'sub' }, 'جاري التحقق من اللعبة…');
+  const name = h('input', { placeholder: t('enterName'), maxlength: 20 });
+  const info = h('p', { class: 'sub' }, t('checkingGame'));
   const btn = h('button', { class: 'gold', onclick: async () => {
     btn.disabled = true;
     try {
@@ -222,18 +672,18 @@ async function joinPage(code) {
       localStorage.setItem(tokenKey(code), r.token);
       go('/g/' + code);
     } catch (x) { err.textContent = x.message; btn.disabled = false; }
-  } }, 'ادخل');
-  $app.replaceChildren(
-    svg('joker', 'logo'), h('h1', {}, 'مين الجوكر؟'),
+  } }, t('join'));
+  paint(
+    svg('joker', 'logo'), h('h1', {}, t('title')),
     info,
     h('div', { class: 'box' }, h('div', { class: 'code' }, code), name, btn, err),
-    h('button', { class: 'ghost', onclick: () => go('/') }, 'رجوع'),
+    h('button', { class: 'ghost', onclick: () => go('/') }, t('back')),
   );
   name.focus();
   try {
     const r = await fetch('/api/room?code=' + code).then(r => r.json());
-    if (r.error) { info.textContent = r.error; btn.disabled = true; }
-    else info.textContent = `لعبة ${r.judgeName} — فيها ${r.count} لاعب`;
+    if (r.error) { info.textContent = errText(r); btn.disabled = true; }
+    else info.textContent = t('roomInfo', { judge: judgeLabel(r.judgeName), count: r.count });
   } catch { info.textContent = ''; }
 }
 
@@ -248,13 +698,13 @@ function stopStream() {
 function gamePage(code) {
   const tok = localStorage.getItem(tokenKey(code));
   if (!tok) return go('/j/' + code);
-  $app.replaceChildren(h('p', { class: 'sub' }, 'جاري الاتصال…'));
+  paint(h('p', { class: 'sub' }, t('connecting')));
   const onView = (v) => {
     offset = v.now - Date.now();
     if (v.phase !== lastPhase) { decoy = null; lastPhase = v.phase; }
     view = v; render(code, tok);
   };
-  const gone = () => { localStorage.removeItem(tokenKey(code)); stopStream(); history.replaceState({}, '', '/'); homePage('انتهت هذه اللعبة أو تم حذفك منها'); };
+  const gone = () => { localStorage.removeItem(tokenKey(code)); stopStream(); history.replaceState({}, '', '/'); homePage(t('gameGone')); };
   const fetchState = async () => {
     try {
       const r = await fetch(`/api/state?code=${code}&token=${tok}`);
@@ -268,7 +718,7 @@ function gamePage(code) {
   es.onerror = () => fetchState();
   // احتياط: نسحب الحالة كل 4 ثواني إذا الاتصال المباشر انقطع
   poll = setInterval(() => { if (!es || es.readyState !== 1) fetchState(); }, 4000);
-  tick = setInterval(() => { const t = document.getElementById('timer'); if (t && view) updateTimer(t); }, 250);
+  tick = setInterval(() => { const tmr = document.getElementById('timer'); if (tmr && view) updateTimer(tmr); }, 250);
 }
 
 function act(code, tok, action) {
@@ -295,8 +745,6 @@ function updateTimer(el) {
   }
 }
 
-const PHASE_AR = { lobby: 'غرفة الانتظار', day: 'النهار', nominate: 'التصويت على متهم', tie: 'تعادل', defense: 'وقت الدفاع', verdict: 'التصويت الأخير', day_result: 'نتيجة التصويت', night: 'الليل', dawn: 'الصباح', ended: 'انتهت اللعبة' };
-
 function render(code, tok) {
   const v = view;
   const A = (action) => act(code, tok, action);
@@ -305,36 +753,39 @@ function render(code, tok) {
   const out = [];
   document.body.classList.toggle('night', v.phase === 'night');
 
-  out.push(h('div', { class: 'phase' }, `لعبة ${v.code} · ${PHASE_AR[v.phase]}${v.day && v.phase !== 'lobby' && v.phase !== 'ended' ? ' · اليوم ' + v.day : ''}`));
+  const phaseLabel = t('phase_' + v.phase);
+  let phaseLine = t('gamePhase', { code: v.code, phase: phaseLabel });
+  if (v.day && v.phase !== 'lobby' && v.phase !== 'ended') phaseLine += t('gameDay', { day: v.day });
+  out.push(h('div', { class: 'phase' }, phaseLine));
 
   // ===== غرفة الانتظار =====
   if (v.phase === 'lobby') {
     if (v.isJudge) out.push(inviteBox(v.code));
     const list = h('ul', { class: 'players' }, v.players.map(p => h('li', {},
-      h('span', {}, p.name, v.me && p.id === v.me.id ? ' (أنت)' : '', h('span', { class: 'dot' + (p.online ? ' on' : '') })),
+      h('span', {}, p.name, v.me && p.id === v.me.id ? t('youSuffix') : '', h('span', { class: 'dot' + (p.online ? ' on' : '') })),
       h('span', { class: 'row', style: 'flex:0' },
-        h('span', { class: 'tag' }, p.ready ? '✅ جاهز' : '⏳'),
-        v.isJudge ? h('button', { class: 'small ghost', onclick: () => { if (confirm('تحذف ' + p.name + '؟')) A({ type: 'kick', id: p.id }); } }, 'حذف') : null,
+        h('span', { class: 'tag' }, p.ready ? t('ready') : t('waitingReady')),
+        v.isJudge ? h('button', { class: 'small ghost', onclick: () => { if (confirm(t('kickConfirm', { name: p.name }))) A({ type: 'kick', id: p.id }); } }, t('kick')) : null,
       ),
     )));
     const readyCount = v.players.filter(p => p.ready).length;
     out.push(h('div', { class: 'box' },
-      h('h2', {}, `اللاعبين (${v.players.length})`),
-      v.players.length ? list : h('p', { class: 'muted center' }, 'ما أحد دخل بعد'),
-      h('p', { class: 'muted center' }, `جاهزين: ${readyCount} من ${v.players.length}`),
+      h('h2', {}, t('playersCount', { n: v.players.length })),
+      v.players.length ? list : h('p', { class: 'muted center' }, t('nobodyJoined')),
+      h('p', { class: 'muted center' }, t('readyCount', { ready: readyCount, total: v.players.length })),
     ));
     if (v.isJudge) {
       out.push(h('div', { class: 'box' },
-        h('h2', {}, 'عدد الجوكرية'),
+        h('h2', {}, t('jokerCount')),
         h('div', { class: 'stepper' },
           h('button', { class: 'ghost', onclick: () => A({ type: 'setJokers', value: Math.max(0, (v.jokersSetting || v.jokers) - 1) }) }, '−'),
-          h('div', { class: 'val' }, v.jokers, h('div', { class: 'muted', style: 'font-size:13px;font-weight:400' }, v.jokersSetting ? 'يدوي' : 'تلقائي')),
+          h('div', { class: 'val' }, v.jokers, h('div', { class: 'muted', style: 'font-size:13px;font-weight:400' }, v.jokersSetting ? t('manual') : t('auto'))),
           h('button', { class: 'ghost', onclick: () => A({ type: 'setJokers', value: (v.jokersSetting || v.jokers) + 1 }) }, '+'),
         ),
-        v.jokersSetting ? h('button', { class: 'ghost small', style: 'display:block;margin:8px auto 0', onclick: () => A({ type: 'setJokers', value: 0 }) }, 'رجّعه تلقائي') : null,
+        v.jokersSetting ? h('button', { class: 'ghost small', style: 'display:block;margin:8px auto 0', onclick: () => A({ type: 'setJokers', value: 0 }) }, t('resetAuto')) : null,
       ));
       out.push(h('div', { class: 'box' },
-        h('h2', {}, 'وقت الدفاع للمتهم'),
+        h('h2', {}, t('defenseTime')),
         h('div', { class: 'stepper' },
           h('button', { class: 'ghost', onclick: () => A({ type: 'setDefense', value: v.defenseSec - 15 }) }, '−'),
           h('div', { class: 'val' }, fmtSec(v.defenseSec)),
@@ -343,24 +794,24 @@ function render(code, tok) {
       ));
       const enough = v.players.length >= v.minPlayers;
       out.push(h('button', { class: 'gold', disabled: !enough, onclick: () => {
-        if (readyCount < v.players.length && !confirm('مو الكل ضغط جاهز. تبدأ؟')) return;
+        if (readyCount < v.players.length && !confirm(t('notAllReady'))) return;
         A({ type: 'start' });
-      } }, enough ? 'وزّع البطاقات وابدأ' : `تحتاج ${v.minPlayers} لاعبين على الأقل`));
+      } }, enough ? t('dealAndStart') : t('needPlayers', { n: v.minPlayers })));
     } else {
       out.push(h('div', { class: 'box center' },
-        h('p', {}, `أهلاً ${v.me.name}! انتظر الحَكَم (${v.judgeName}) يبدأ اللعبة.`),
-        h('button', { class: v.me.ready ? 'ghost' : 'green', onclick: () => A({ type: 'ready', value: !v.me.ready }) }, v.me.ready ? 'إلغاء الجاهزية' : 'أنا جاهز ✅'),
+        h('p', {}, t('waitJudge', { name: v.me.name, judge: judgeLabel(v.judgeName) })),
+        h('button', { class: v.me.ready ? 'ghost' : 'green', onclick: () => A({ type: 'ready', value: !v.me.ready }) }, v.me.ready ? t('cancelReady') : t('iAmReady')),
       ));
     }
     out.push(rulesBox());
-    $app.replaceChildren(...out);
+    paint(...out);
     return;
   }
 
-  if (v.isJudge) out.push(h('div', { class: 'judgebar' }, svg('judge'), h('div', {}, h('b', {}, 'أنت الحَكَم'), h('span', { class: 'muted' }, 'تشوف بطاقات الكل وتدير الجولات. لا تكشف شي!'))));
+  if (v.isJudge) out.push(h('div', { class: 'judgebar' }, svg('judge'), h('div', {}, h('b', {}, t('youAreJudge')), h('span', { class: 'muted' }, t('judgeHint')))));
   // ===== بطاقتي (للاعبين) =====
   if (!v.isJudge && v.me) {
-    if (!v.me.alive && v.phase !== 'ended') out.push(h('div', { class: 'box center', style: 'border-color:var(--red)' }, '💀 أنت خارج اللعبة. تقدر تتابع، بس لا تتكلم ولا تساعد أحد.'));
+    if (!v.me.alive && v.phase !== 'ended') out.push(h('div', { class: 'box center', style: 'border-color:var(--red)' }, t('youAreOut')));
     out.push(myCard(v));
   }
 
@@ -370,55 +821,57 @@ function render(code, tok) {
   // ===== جدول الحَكَم =====
   if (v.isJudge || v.phase === 'ended') {
     out.push(h('div', { class: 'box' },
-      h('h2', {}, v.isJudge && v.phase !== 'ended' ? '⚖️ بطاقات الكل (لك وحدك)' : 'بطاقات الكل'),
+      h('h2', {}, v.isJudge && v.phase !== 'ended' ? t('judgeCards') : t('allCards')),
       h('ul', { class: 'players' }, v.players.map(p => h('li', { class: p.alive ? '' : 'dead' },
         h('span', {}, p.name, h('span', { class: 'dot' + (p.online ? ' on' : '') })), roleTag(p.role)))),
     ));
   } else {
     out.push(h('div', { class: 'box' },
-      h('h2', {}, `اللاعبين (${alivePlayers.length} باقين)`),
+      h('h2', {}, t('playersLeft', { n: alivePlayers.length })),
       h('ul', { class: 'players' }, v.players.map(p => h('li', { class: p.alive ? '' : 'dead' },
-        h('span', {}, p.name, p.id === v.me.id ? ' (أنت)' : ''), roleTag(p.role)))),
+        h('span', {}, p.name, p.id === v.me.id ? t('youSuffix') : ''), roleTag(p.role)))),
     ));
   }
 
-  if (v.log.length) out.push(h('details', { class: 'box' }, h('summary', {}, 'ما صار في اللعبة'), h('ol', { class: 'log' }, v.log.map(l => h('li', {}, l)))));
-  if (v.isJudge && v.phase !== 'ended') out.push(h('button', { class: 'ghost', onclick: () => { if (confirm('تنهي اللعبة الحين؟')) A({ type: 'endGame' }); } }, 'إنهاء اللعبة'));
-  $app.replaceChildren(...out);
-  const t = document.getElementById('timer'); if (t) updateTimer(t);
+  if (v.log.length) out.push(h('details', { class: 'box' }, h('summary', {}, t('gameLog')), h('ol', { class: 'log' }, v.log.map(l => h('li', {}, formatLog(l))))));
+  if (v.isJudge && v.phase !== 'ended') out.push(h('button', { class: 'ghost', onclick: () => { if (confirm(t('endGameConfirm'))) A({ type: 'endGame' }); } }, t('endGame')));
+  paint(...out);
+  const tmr = document.getElementById('timer'); if (tmr) updateTimer(tmr);
 }
 
 function inviteBox(code) {
   const link = location.origin + '/j/' + code;
-  const msg = `تعال العب معنا «مين الجوكر؟» 🃏\nادخل من هنا: ${link}\nأو اكتب الرمز: ${code}`;
+  const msg = t('inviteMsg', { link, code });
   return h('div', { class: 'box center' },
-    h('h2', {}, 'ادعُ الشباب'),
-    h('div', { class: 'muted' }, 'رمز اللعبة'),
+    h('h2', {}, t('inviteFriends')),
+    h('div', { class: 'muted' }, t('gameCode')),
     h('div', { class: 'code' }, code),
-    h('img', { class: 'qr', src: '/api/qr?code=' + code, alt: 'باركود اللعبة' }),
+    h('img', { class: 'qr', src: '/api/qr?code=' + code, alt: t('qrAlt') }),
     h('div', { class: 'link' }, link),
     h('div', { class: 'row' },
-      h('button', { class: 'green', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank') }, 'واتساب'),
+      h('button', { class: 'green', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank') }, t('whatsapp')),
       h('button', { onclick: async (e) => {
-        if (navigator.share) { try { await navigator.share({ title: 'مين الجوكر؟', text: msg }); } catch {} return; }
-        try { await navigator.clipboard.writeText(msg); e.target.textContent = 'تم النسخ ✓'; } catch { prompt('انسخ الرابط:', link); }
-      } }, 'شارك الرابط'),
+        if (navigator.share) { try { await navigator.share({ title: t('shareTitle'), text: msg }); } catch {} return; }
+        try { await navigator.clipboard.writeText(msg); e.target.textContent = t('copied'); } catch { prompt(t('copyLink'), link); }
+      } }, t('shareLink')),
     ),
   );
 }
 
 function myCard(v) {
   const r = v.me.role;
-  const info = ROLE[r];
   const friends = v.players.filter(p => p.id !== v.me.id && p.role && p.alive && (
     (r === 'joker' && p.role === 'joker') || (r === 'queen' && p.role === 'king') || (r === 'king' && p.role === 'queen')));
+  const backArt = svg('back');
+  const mark = backArt.querySelector('text');
+  if (mark) mark.textContent = t('cardMark');
   const flip = h('div', { class: 'flip' + (cardShown ? ' shown' : '') },
     h('div', { class: 'inner' },
-      h('div', { class: 'face back' }, svg('back'), h('div', { style: 'margin-top:14px;font-weight:800;color:var(--gold)' }, 'اضغط لتشوف بطاقتك'), h('div', { class: 'hint' }, 'خبّي الجوال عن اللي جنبك')),
+      h('div', { class: 'face back' }, backArt, h('div', { style: 'margin-top:14px;font-weight:800;color:var(--gold)' }, t('tapToSee')), h('div', { class: 'hint' }, t('hidePhone'))),
       h('div', { class: 'face front ' + r },
-        svg(r, 'art'), h('div', { class: 'rname' }, info.ar), h('div', { class: 'goal' }, info.goal),
-        friends.length ? h('div', { class: 'mates' }, r === 'joker' ? 'معك: ' : r === 'queen' ? 'الملك: ' : 'الملكة: ', friends.map(f => f.name).join('، ')) : null,
-        h('div', { class: 'hint' }, 'اضغط لإخفاء البطاقة')),
+        svg(r, 'art'), h('div', { class: 'rname' }, t('role_' + r)), h('div', { class: 'goal' }, t('goal_' + r)),
+        friends.length ? h('div', { class: 'mates' }, r === 'joker' ? t('matesJoker') : r === 'queen' ? t('matesQueen') : t('matesKing'), listJoin(friends.map(f => f.name))) : null,
+        h('div', { class: 'hint' }, t('tapToHide'))),
     ));
   flip.addEventListener('click', () => { cardShown = !cardShown; flip.classList.toggle('shown', cardShown); });
   return flip;
@@ -439,78 +892,78 @@ function phasePanel(v, A, nameOf, alivePlayers) {
   switch (v.phase) {
     case 'day':
       return box(
-        h('h2', {}, `☀️ النهار ${v.day}`),
-        h('p', {}, 'تناقشوا: مين تشكّون إنه جوكر؟'),
+        h('h2', {}, t('dayTitle', { day: v.day })),
+        h('p', {}, t('dayTalk')),
         v.isJudge ? [
-          h('button', { class: 'gold', onclick: () => A({ type: 'openNominate' }) }, 'افتح التصويت على متهم'),
-          h('button', { class: 'ghost', onclick: () => A({ type: 'startNight' }) }, 'روحوا لليل بدون تصويت'),
-        ] : h('p', { class: 'muted' }, 'الحَكَم بيفتح التصويت لما تخلصون نقاش.'),
+          h('button', { class: 'gold', onclick: () => A({ type: 'openNominate' }) }, t('openNominate')),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'startNight' }) }, t('skipToNight')),
+        ] : h('p', { class: 'muted' }, t('waitOpenVote')),
       );
     case 'nominate': {
       const n = v.nominate;
       return box(
-        h('h2', {}, '🗳️ مين المتهم؟'),
-        h('p', { class: 'muted' }, `صوّت ${n.voted} من ${n.total}`),
-        canAct ? [h('p', {}, 'اختر الشخص اللي تشك فيه (تقدر تغيّر رأيك):'),
+        h('h2', {}, t('whoAccused')),
+        h('p', { class: 'muted' }, t('votedOf', { voted: n.voted, total: n.total })),
+        canAct ? [h('p', {}, t('pickSuspect')),
           pickList(alivePlayers.filter(p => p.id !== me.id), n.mine, id => A({ type: 'nominate', id }), null, n.counts)] : null,
         v.isJudge ? [
           pickList(alivePlayers, null, () => {}, null, n.counts),
           n.who ? h('ol', { class: 'log' }, Object.entries(n.who).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`))) : null,
-          h('button', { class: 'gold', disabled: !n.voted, onclick: () => A({ type: 'closeNominate' }) }, 'اقفل التصويت'),
-          h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, 'إلغاء التصويت'),
+          h('button', { class: 'gold', disabled: !n.voted, onclick: () => A({ type: 'closeNominate' }) }, t('closeVote')),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, t('cancelVote')),
         ] : null,
       );
     }
     case 'tie':
       return box(
-        h('h2', {}, '⚖️ تعادل'),
-        h('p', {}, 'تعادل بين: ' + v.tie.map(nameOf).join('، ')),
-        v.isJudge ? [h('p', { class: 'muted' }, 'أنت تختار مين يدافع:'), v.tie.map(id => h('button', { onclick: () => A({ type: 'pickAccused', id }) }, nameOf(id))),
-          h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, 'إلغاء التصويت')]
-          : h('p', { class: 'muted' }, 'الحَكَم بيختار مين يدافع.'),
+        h('h2', {}, t('tieTitle')),
+        h('p', {}, t('tieBetween', { names: listJoin(v.tie.map(nameOf)) })),
+        v.isJudge ? [h('p', { class: 'muted' }, t('judgePicksDefender')), v.tie.map(id => h('button', { onclick: () => A({ type: 'pickAccused', id }) }, nameOf(id))),
+          h('button', { class: 'ghost', onclick: () => A({ type: 'cancelVote' }) }, t('cancelVote'))]
+          : h('p', { class: 'muted' }, t('waitJudgePick')),
       );
     case 'defense':
       return box(
-        h('h2', { class: 'center' }, me && me.id === v.accused ? '🎤 دورك! دافع عن نفسك' : `🎤 ${nameOf(v.accused)} يدافع عن نفسه`),
+        h('h2', { class: 'center' }, me && me.id === v.accused ? t('yourDefense') : t('theirDefense', { name: nameOf(v.accused) })),
         ringTimer(),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'endDefense' }) }, 'خلّص الدفاع وابدأ التصويت') : h('p', { class: 'muted center' }, 'لما يخلص الوقت يبدأ التصويت تلقائياً'),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'endDefense' }) }, t('endDefense')) : h('p', { class: 'muted center' }, t('autoVoteAfterTime')),
       );
     case 'verdict': {
       const vd = v.verdict;
       const isAccused = me && me.id === v.accused;
       return box(
-        h('h2', {}, `⚖️ ${nameOf(v.accused)}: يطلع ولا يبقى؟`),
-        h('p', { class: 'muted' }, `صوّت ${vd.voted} من ${vd.total}. يطلع إذا أكثر من النص قالوا «يطلع».`),
+        h('h2', {}, t('verdictTitle', { name: nameOf(v.accused) })),
+        h('p', { class: 'muted' }, t('verdictHint', { voted: vd.voted, total: vd.total })),
         canAct && !isAccused ? h('div', { class: 'row' },
-          h('button', { class: 'red' + (vd.mine === 'out' ? ' picked' : ''), onclick: () => A({ type: 'verdict', value: 'out' }) }, 'يطلع ❌'),
-          h('button', { class: 'green' + (vd.mine === 'stay' ? ' picked' : ''), onclick: () => A({ type: 'verdict', value: 'stay' }) }, 'يبقى ✅'),
+          h('button', { class: 'red' + (vd.mine === 'out' ? ' picked' : ''), onclick: () => A({ type: 'verdict', value: 'out' }) }, t('voteOut')),
+          h('button', { class: 'green' + (vd.mine === 'stay' ? ' picked' : ''), onclick: () => A({ type: 'verdict', value: 'stay' }) }, t('voteStay')),
         ) : null,
-        isAccused ? h('p', {}, 'انتظر تصويت الباقين…') : null,
+        isAccused ? h('p', {}, t('waitOthersVote')) : null,
         v.isJudge ? [
-          vd.who ? h('ol', { class: 'log' }, Object.entries(vd.who).map(([a, b]) => h('li', {}, `${nameOf(a)}: ${b === 'out' ? 'يطلع' : 'يبقى'}`))) : null,
-          h('p', { class: 'muted' }, 'اللي ما صوّت يُحسب «يبقى».'),
-          h('button', { class: 'gold', onclick: () => A({ type: 'closeVerdict' }) }, 'اقفل التصويت الحين'),
+          vd.who ? h('ol', { class: 'log' }, Object.entries(vd.who).map(([a, b]) => h('li', {}, `${nameOf(a)}: ${b === 'out' ? t('outWord') : t('stayWord')}`))) : null,
+          h('p', { class: 'muted' }, t('noVoteCountsStay')),
+          h('button', { class: 'gold', onclick: () => A({ type: 'closeVerdict' }) }, t('closeVoteNow')),
         ] : null,
       );
     }
     case 'day_result': {
       const r = v.result;
       return box(
-        h('h2', {}, 'نتيجة التصويت'),
+        h('h2', {}, t('voteResult')),
         r.out
-          ? h('p', { style: 'font-size:20px' }, `${r.name} طلع من اللعبة (${r.outVotes} من ${r.total} قالوا يطلع). كان: `, roleTag(r.role))
-          : h('p', { style: 'font-size:20px' }, `${r.name} بقي في اللعبة (${r.outVotes} فقط من ${r.total} قالوا يطلع).`),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startNight' }) }, '🌙 ابدأ الليل') : h('p', { class: 'muted' }, 'الحَكَم بيبدأ الليل.'),
+          ? h('p', { style: 'font-size:20px' }, t('playerOut', { name: r.name, out: r.outVotes, total: r.total }), roleTag(r.role))
+          : h('p', { style: 'font-size:20px' }, t('playerStayed', { name: r.name, out: r.outVotes, total: r.total })),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startNight' }) }, t('startNight')) : h('p', { class: 'muted' }, t('waitNight')),
       );
     }
     case 'night': return nightPanel(v, A, nameOf, alivePlayers, box);
     case 'dawn': {
       const r = v.result;
       return box(
-        h('h2', {}, '🌅 طلع الصبح'),
-        r.killed ? h('p', { style: 'font-size:20px' }, `الجوكرية قتلوا ${r.killed} في الليل. كان: `, roleTag(r.role))
-                 : h('p', { style: 'font-size:20px' }, 'مرّت الليلة بسلام، ما أحد مات.'),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startDay' }) }, '☀️ ابدأ النهار') : null,
+        h('h2', {}, t('dawnTitle')),
+        r.killed ? h('p', { style: 'font-size:20px' }, t('nightKilled', { name: r.killed }), roleTag(r.role))
+                 : h('p', { style: 'font-size:20px' }, t('nightSafe')),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'startDay' }) }, t('startDay')) : null,
       );
     }
     case 'ended': {
@@ -518,9 +971,9 @@ function phasePanel(v, A, nameOf, alivePlayers) {
       return h('div', {},
         h('div', { class: 'banner ' + (w.side === 'jokers' ? 'jokers' : 'town') },
           w.side !== 'none' ? svg(w.side === 'jokers' ? 'joker' : 'king') : null,
-          w.side === 'jokers' ? 'فاز الجوكرية!' : w.side === 'town' ? 'فاز الملك وجماعته!' : 'انتهت اللعبة'),
-        h('p', { class: 'center muted' }, w.why),
-        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'playAgain' }) }, 'العبوا مرة ثانية (نفس اللاعبين)') : h('p', { class: 'center muted' }, 'الحَكَم يقدر يبدأ جولة جديدة.'),
+          w.side === 'jokers' ? t('jokersWin') : w.side === 'town' ? t('townWin') : t('gameEnded')),
+        h('p', { class: 'center muted' }, whyText(w)),
+        v.isJudge ? h('button', { class: 'gold', onclick: () => A({ type: 'playAgain' }) }, t('playAgain')) : h('p', { class: 'center muted' }, t('judgeCanRestart')),
       );
     }
   }
@@ -529,41 +982,42 @@ function phasePanel(v, A, nameOf, alivePlayers) {
 
 function nightPanel(v, A, nameOf, alivePlayers, box) {
   const me = v.me;
-  const head = [h('h2', {}, '🌙 الليل'), h('p', {}, 'الكل يسوي نفسه يختار شي على جواله حتى ما ينكشف أحد.')];
+  const head = [h('h2', {}, t('nightTitle')), h('p', {}, t('nightCover'))];
   if (v.isJudge) {
     const jv = v.night.jokerVotes || {};
     return box(...head,
-      h('p', {}, 'اختيارات الجوكرية:'),
-      h('ol', { class: 'log' }, Object.keys(jv).length ? Object.entries(jv).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`)) : h('li', {}, 'ما اختاروا بعد')),
-      h('p', {}, 'الملكة تحمي: ', h('b', {}, v.night.protect ? nameOf(v.night.protect) : (v.players.some(p => p.role === 'queen' && p.alive) ? 'ما اختارت بعد' : 'الملكة خارج اللعبة'))),
-      h('button', { class: 'gold', onclick: () => A({ type: 'endNight' }) }, 'خلّص الليل واكشف النتيجة'),
+      h('p', {}, t('jokerChoices')),
+      h('ol', { class: 'log' }, Object.keys(jv).length ? Object.entries(jv).map(([a, b]) => h('li', {}, `${nameOf(a)} ← ${nameOf(b)}`)) : h('li', {}, t('noNightPicks'))),
+      h('p', {}, t('queenProtects'), h('b', {}, v.night.protect ? nameOf(v.night.protect) : (v.players.some(p => p.role === 'queen' && p.alive) ? t('queenNoPick') : t('queenOut')))),
+      h('button', { class: 'gold', onclick: () => A({ type: 'endNight' }) }, t('endNight')),
     );
   }
-  if (!me.alive) return box(...head, h('p', { class: 'muted' }, 'أنت خارج اللعبة، انتظر الصبح.'));
+  if (!me.alive) return box(...head, h('p', { class: 'muted' }, t('outWaitDawn')));
   if (me.role === 'joker') {
     const jv = v.night.jokerVotes || {};
     const mates = Object.entries(jv).filter(([a]) => a !== me.id);
     return box(...head,
-      h('p', {}, '🃏 اختر مين تقتلون الليلة:'),
+      h('p', {}, t('jokerPickKill')),
       pickList(alivePlayers.filter(p => p.role !== 'joker'), jv[me.id], id => A({ type: 'jokerTarget', id })),
-      mates.length ? h('p', { class: 'muted' }, 'اختيارات الجوكرية معك: ' + mates.map(([a, b]) => `${nameOf(a)} ← ${nameOf(b)}`).join('، ')) : null,
-      h('p', { class: 'muted' }, 'إذا اختلفتوا، يُختار اللي عليه أكثر أصوات (وإذا تعادلوا، بالقرعة).'),
+      mates.length ? h('p', { class: 'muted' }, t('fellowJokerPicks', { picks: listJoin(mates.map(([a, b]) => `${nameOf(a)} ← ${nameOf(b)}`)) })) : null,
+      h('p', { class: 'muted' }, t('jokerTieRule')),
     );
   }
   if (me.role === 'queen') {
     return box(...head,
-      h('p', {}, '🛡️ اختاري مين تحمين الليلة:'),
+      h('p', {}, t('queenPickProtect')),
       pickList(alivePlayers, v.night.protect, id => A({ type: 'protect', id }), v.lastProtected),
-      v.lastProtected ? h('p', { class: 'muted' }, `ما تقدرين تحمين ${nameOf(v.lastProtected)} الليلة لأنك حميتيه أمس.`) : null,
+      v.lastProtected ? h('p', { class: 'muted' }, t('queenRepeat', { name: nameOf(v.lastProtected) })) : null,
     );
   }
   // باقي اللاعبين: اختيار شكلي ما له أي تأثير، حتى ما ينكشف الجوكرية والملكة
   return box(...head,
-    h('p', {}, 'اختر شخص تشك فيه (هذا الاختيار للتمويه فقط، ما له تأثير):'),
+    h('p', {}, t('decoyPick')),
     pickList(alivePlayers.filter(p => p.id !== me.id), decoy, id => { decoy = id; render(v.code, localStorage.getItem(tokenKey(v.code))); }),
   );
 }
 
+applyLang(lang, false);
 route();
 </script>
 </body>

@@ -15,8 +15,14 @@ server.listen(0, async () => {
   const names = ['أحمد','سارة','خالد','نورة','فهد','ليلى','يوسف'];
   const toks = {};
   for (const n of names) { const r = await post('/api/join', { code, name: n }); assert.equal(r.status, 200); toks[n] = r.j.token; }
-  assert.equal((await post('/api/join', { code, name: 'أحمد' })).status, 400); // duplicate name
-  assert.equal((await post('/api/join', { code: '0000', name: 'x' })).status, 404);
+  const dup = await post('/api/join', { code, name: 'أحمد' });
+  assert.equal(dup.status, 400); // duplicate name
+  assert.equal(dup.j.error, 'name_taken');
+  const missing = await post('/api/join', { code: '0000', name: 'x' });
+  assert.equal(missing.status, 404);
+  assert.equal(missing.j.error, 'no_room');
+  const roomInfo = await fetch(`${base}/api/room?code=0000`).then(r => r.json());
+  assert.equal(roomInfo.error, 'no_room');
   assert.equal((await A(toks['أحمد'], { type: 'start' })).status, 400); // non-judge
   const qr = await fetch(`${base}/api/qr?code=${code}`); assert.ok((await qr.text()).startsWith('<svg'));
   assert.equal((await A(J, { type: 'start' })).status, 200);
@@ -46,6 +52,7 @@ server.listen(0, async () => {
   // verdict: all 6 others vote out -> auto close
   for (const n of names) if (n !== jk[0]) await A(toks[n], { type: 'verdict', value: 'out' });
   js = await state(code, J); assert.equal(js.phase, 'day_result'); assert.equal(js.result.out, true);
+  assert.equal(js.log.at(-1).key, 'voted_out');
   console.log('day1:', js.log.at(-1));
   // Night 1: remaining joker targets king, queen protects king -> saved
   await A(J, { type: 'startNight' });
@@ -54,6 +61,7 @@ server.listen(0, async () => {
   await A(toks[queen], { type: 'protect', id: id(king) });
   await A(J, { type: 'endNight' });
   js = await state(code, J); assert.equal(js.phase, 'dawn'); assert.equal(js.result.killed, null);
+  assert.equal(js.log.at(-1).key, 'night_safe');
   console.log('night1:', js.log.at(-1));
   // Day 2: vote a citizen, 3 of 5 say stay -> stays
   await A(J, { type: 'startDay' }); await A(J, { type: 'openNominate' });
@@ -61,14 +69,14 @@ server.listen(0, async () => {
   await A(J, { type: 'closeNominate' }); await A(J, { type: 'endDefense' });
   const voters = names.filter(n => n !== jk[0] && n !== cit);
   for (const [i, n] of voters.entries()) await A(toks[n], { type: 'verdict', value: i < 2 ? 'out' : 'stay' });
-  js = await state(code, J); assert.equal(js.result.out, false); console.log('day2:', js.log.at(-1));
+  js = await state(code, J); assert.equal(js.result.out, false); assert.equal(js.log.at(-1).key, 'voted_stay'); console.log('day2:', js.log.at(-1));
   // Night 2: queen can't protect king twice
   await A(J, { type: 'startNight' });
   assert.equal((await A(toks[queen], { type: 'protect', id: id(king) })).status, 400);
   await A(toks[queen], { type: 'protect', id: id(queen) });
   await A(toks[jk[1]], { type: 'jokerTarget', id: id(king) });
   await A(J, { type: 'endNight' });
-  js = await state(code, J); assert.equal(js.phase, 'ended'); assert.equal(js.winner.side, 'jokers');
+  js = await state(code, J); assert.equal(js.phase, 'ended'); assert.equal(js.winner.side, 'jokers'); assert.equal(js.winner.why, 'king_killed');
   console.log('night2:', js.log.slice(-2));
   const cEnd = await state(code, toks[cit]); assert.equal(cEnd.players.filter(p=>p.role).length, 7);
   // play again
@@ -85,7 +93,7 @@ server.listen(0, async () => {
     js = await state(code, J); console.log('  ', js.log.at(-1));
     if (js.phase === 'verdict' || js.result?.out === false) {}
   }
-  console.log('game2:', js.phase, js.winner); assert.equal(js.winner.side,'town');
+  console.log('game2:', js.phase, js.winner); assert.equal(js.winner.side,'town'); assert.equal(js.winner.why, 'all_jokers_out');
   ctrl.abort(); console.log('SSE chunks received:', sseGot);
   assert.ok(sseGot > 5);
   console.log('ALL OK'); process.exit(0);
