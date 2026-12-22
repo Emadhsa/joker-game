@@ -51,6 +51,10 @@
   button.small { font-size:14px; padding:6px 12px; width:auto; margin:0; }
   button:disabled { opacity:.4; }
   button.picked { outline:3px solid var(--gold); background:rgba(245,197,66,.15); }
+  button.big { font-size:27px; line-height:1.3; padding:20px 16px; border-radius:20px; margin:10px 0; box-shadow:0 6px 0 rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.3); }
+  button.big small { display:block; font-size:15px; font-weight:600; opacity:.85; }
+  button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  [hidden] { display:none !important; }
   .row { display:flex; gap:8px; align-items:center; }
   .row > * { flex:1; }
   .muted { color:var(--muted); }
@@ -161,11 +165,15 @@ const I18N = {
   ar: {
     title: 'مافيا',
     subtitle: 'لعبة جماعية: الجوكرية يدورون على الملك، والملكة تحميه',
-    haveCode: 'عندك رمز لعبة؟',
-    codePlaceholder: 'رمز اللعبة (4 أرقام)',
+    bigStart: 'ابدأ اللعبة',
+    bigStartSub: 'سوّ لعبة جديدة وادعُ الشباب',
+    bigJoin: 'ادخل لعبة',
+    bigJoinSub: 'عندك رمز دعوة؟',
+    createGame: 'أنشئ اللعبة',
+    haveCode: 'اكتب رمز الدعوة',
+    codePlaceholder: 'رمز الدعوة (4 أرقام)',
     joinGame: 'ادخل اللعبة',
     codeFourDigits: 'الرمز 4 أرقام',
-    orStart: 'أو ابدأ لعبة جديدة',
     hostHint: 'اللي يبدأ اللعبة يكون الحَكَم: يشوف بطاقات الكل ويدير الجولات، وما ياخذ بطاقة.',
     hostNamePlaceholder: 'اسمك (الحَكَم)',
     startNew: 'ابدأ لعبة جديدة',
@@ -246,7 +254,7 @@ const I18N = {
     endGameConfirm: 'تنهي اللعبة الحين؟',
     endGame: 'إنهاء اللعبة',
     inviteFriends: 'ادعُ الشباب',
-    gameCode: 'رمز اللعبة',
+    gameCode: 'رمز الدعوة',
     qrAlt: 'باركود اللعبة',
     whatsapp: 'واتساب',
     shareTitle: 'مافيا',
@@ -384,11 +392,15 @@ const I18N = {
   en: {
     title: "Mafia",
     subtitle: 'A party game: the Jokers are hunting the King, and the Queen is trying to protect him',
-    haveCode: 'Have a game code?',
-    codePlaceholder: 'Game code (4 digits)',
+    bigStart: 'Start Game',
+    bigStartSub: 'Create a new game and invite friends',
+    bigJoin: 'Join Game',
+    bigJoinSub: 'Have an invite code?',
+    createGame: 'Create game',
+    haveCode: 'Enter your invite code',
+    codePlaceholder: 'Invite code (4 digits)',
     joinGame: 'Join game',
     codeFourDigits: 'The code must be 4 digits',
-    orStart: 'Or start a new game',
     hostHint: "Whoever starts the game is the Judge: they see everyone's cards and run each round, and they don't get a card.",
     hostNamePlaceholder: 'Your name (Judge)',
     startNew: 'Start a new game',
@@ -469,7 +481,7 @@ const I18N = {
     endGameConfirm: 'End the game now?',
     endGame: 'End game',
     inviteFriends: 'Invite friends',
-    gameCode: 'Game code',
+    gameCode: 'Invite code',
     qrAlt: 'Game QR code',
     whatsapp: 'WhatsApp',
     shareTitle: "Mafia",
@@ -713,47 +725,61 @@ function route() {
   if ((m = p.match(/^\/j\/(\d{4})/))) return joinPage(m[1]);
   if ((m = p.match(/^\/g\/(\d{4})/))) return gamePage(m[1]);
   if (p === '/demo') return demoPage();
+  homeOpen = '';
   homePage();
 }
 
+let homeOpen = ''; // '' | 'start' | 'join'
 function homePage(msg) {
   lastHomeMsg = msg || '';
-  const err = h('div', { class: 'err' }, msg || '');
-  const hostName = h('input', { placeholder: t('hostNamePlaceholder'), maxlength: 20 });
-  const code = h('input', { placeholder: t('codePlaceholder'), inputmode: 'numeric', maxlength: 4 });
+  const err = h('div', { class: 'err', role: 'alert' }, msg || '');
+  const onEnter = (btn) => (e) => { if (e.key === 'Enter' && !btn.disabled) btn.click(); };
+
+  // ابدأ اللعبة
+  const create = h('button', { class: 'gold', onclick: async () => {
+    create.disabled = true;
+    try {
+      const r = await api('/api/create', { name: hostName.value });
+      localStorage.setItem(tokenKey(r.code), r.token);
+      go('/g/' + r.code);
+    } catch (x) { err.textContent = x.message; create.disabled = false; }
+  } }, t('createGame'));
+  const hostName = h('input', { placeholder: t('hostNamePlaceholder'), 'aria-label': t('hostNamePlaceholder'), maxlength: 20, onkeydown: onEnter(create) });
+  const startBtn = h('button', { class: 'gold big', onclick: () => open('start', true) }, t('bigStart'), h('small', {}, t('bigStartSub')));
+  const startBox = h('div', { class: 'box' },
+    h('h2', {}, t('startNew')),
+    h('p', { class: 'muted' }, t('hostHint')),
+    hostName, create,
+  );
+
+  // ادخل لعبة برمز الدعوة
+  const join = h('button', { onclick: () => {
+    const c = toEn(code.value).replace(/\D/g, '');
+    if (c.length !== 4) { err.textContent = t('codeFourDigits'); return; }
+    go('/j/' + c);
+  } }, t('joinGame'));
+  const code = h('input', { placeholder: t('codePlaceholder'), 'aria-label': t('codePlaceholder'), inputmode: 'numeric', autocomplete: 'off', maxlength: 4, onkeydown: onEnter(join) });
+  const joinBtn = h('button', { class: 'big', onclick: () => open('join', true) }, t('bigJoin'), h('small', {}, t('bigJoinSub')));
+  const joinBox = h('div', { class: 'box' }, h('h2', {}, t('haveCode')), code, join);
+
+  function open(which, tapped) {
+    homeOpen = which;
+    startBtn.hidden = which === 'start'; startBox.hidden = which !== 'start';
+    joinBtn.hidden = which === 'join'; joinBox.hidden = which !== 'join';
+    if (which) (which === 'start' ? create : join).after(err);
+    if (tapped) { err.textContent = ''; (which === 'start' ? hostName : code).focus(); }
+  }
+
   paint(
     svg('joker', 'logo'), h('h1', {}, t('title')),
     h('p', { class: 'sub' }, t('subtitle')),
-    h('div', { class: 'box' },
-      h('h2', {}, t('haveCode')),
-      code,
-      h('button', { onclick: () => {
-        const c = toEn(code.value).replace(/\D/g, '');
-        if (c.length !== 4) { err.textContent = t('codeFourDigits'); return; }
-        go('/j/' + c);
-      } }, t('joinGame')),
-    ),
-    h('div', { class: 'box' },
-      h('h2', {}, t('orStart')),
-      h('p', { class: 'muted' }, t('hostHint')),
-      hostName,
-      h('button', { class: 'gold', onclick: async (e) => {
-        e.target.disabled = true;
-        try {
-          const r = await api('/api/create', { name: hostName.value });
-          localStorage.setItem(tokenKey(r.code), r.token);
-          go('/g/' + r.code);
-        } catch (x) { err.textContent = x.message; e.target.disabled = false; }
-      } }, t('startNew')),
-    ),
-    h('div', { class: 'box' },
-      h('h2', {}, t('demoTitle')),
-      h('p', { class: 'muted' }, t('demoHint')),
-      h('button', { class: 'ghost', onclick: () => go('/demo') }, t('tryDemo')),
-    ),
     err,
+    startBtn, startBox,
+    joinBtn, joinBox,
+    h('button', { class: 'ghost', style: 'margin-top:18px', onclick: () => go('/demo') }, t('tryDemo')),
     rulesBox(),
   );
+  open(homeOpen);
 }
 
 let demoRoleChoice = 'random';
@@ -787,7 +813,7 @@ function demoPage() {
     h('div', { class: 'box' },
       h('div', { class: 'center' }, h('span', { class: 'demo-badge' }, t('demoBadge'))),
       h('h2', { style: 'margin-top:12px' }, t('demoPickRole')),
-      h('p', { class: 'muted' }, t('demoPlayersHint')),
+      h('p', { class: 'muted' }, t('demoHint'), ' ', t('demoPlayersHint')),
       grid,
       start,
       err,
@@ -855,7 +881,7 @@ function gamePage(code) {
     if (v.phase !== lastPhase) { decoy = null; lastPhase = v.phase; }
     view = v; render(code, tok);
   };
-  const gone = () => { localStorage.removeItem(tokenKey(code)); stopStream(); history.replaceState({}, '', '/'); homePage(t('gameGone')); };
+  const gone = () => { localStorage.removeItem(tokenKey(code)); stopStream(); history.replaceState({}, '', '/'); homeOpen = ''; homePage(t('gameGone')); };
   const fetchState = async () => {
     try {
       const r = await fetch(`/api/state?code=${code}&token=${tok}`);
