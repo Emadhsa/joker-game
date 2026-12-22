@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up (or updates) the game "مين الجوكر؟" on this server at https://game.oliplanner.com
+# Sets up (or updates) the game "مافيا" on this server at https://game.oliplanner.com
 # Safe to run again: it only touches its own files.
 set -uo pipefail
 DOMAIN="game.oliplanner.com"
@@ -44,7 +44,7 @@ fi
 id joker >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin joker
 cat > "/etc/systemd/system/$SERVICE.service" <<UNIT
 [Unit]
-Description=Joker party game (مين الجوكر؟)
+Description=Mafia party game (مافيا)
 After=network.target
 
 [Service]

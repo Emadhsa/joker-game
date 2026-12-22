@@ -1,7 +1,7 @@
 {
   "name": "joker-game",
   "version": "1.0.0",
-  "description": "مين الجوكر؟ / Who's the Joker? — Arabic and English party game: King, Queen, Jokers and Citizens, played on phones",
+  "description": "مافيا / Mafia — Arabic and English party game: King, Queen, Jokers and Citizens, played on phones",
   "main": "server.js",
   "private": true,
   "scripts": { "start": "node server.js" },

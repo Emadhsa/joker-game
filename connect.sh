@@ -214,7 +214,7 @@ say("Step 3 of 4: waiting for the padlock (https) and checking the site")
 good = False
 for i in range(36):
     r = run("curl", "-sk", "--max-time", "8", "--resolve", "%s:443:127.0.0.1" % DOMAIN, "https://%s/" % DOMAIN)
-    if "مين الجوكر" in r.stdout:
+    if "<title>مافيا</title>" in r.stdout:
         good = True; break
     time.sleep(5)
 if not good:

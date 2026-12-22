@@ -1,4 +1,4 @@
-# مين الجوكر؟ (Who's the Joker?)
+# مافيا (Mafia)
 
 A party game played on phones, in Arabic or English. One person hosts and becomes the judge; everyone else joins with a 4-digit code, a link, or a QR code, and gets a secret card: one King, one Queen, some Jokers, and Citizens. The King and Queen do not know each other. Each night the King may privately ask about one other living player and learns only whether that player is a Joker.
 
